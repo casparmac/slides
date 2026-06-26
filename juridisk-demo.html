@@ -52,6 +52,12 @@
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}.chip{font-size:13px;color:var(--clay-deep);border:1px solid #F0C4B0;border-radius:20px;padding:6px 14px;cursor:pointer;background:#fff;}
   .composer-wrap{position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 70%,rgba(250,249,245,0));padding:14px 24px 22px;}.composer{max-width:740px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 18px rgba(60,55,45,.06);padding:14px 16px 10px;}.composer .ph{color:var(--ink-faint);font-size:15px;}.composer .row{display:flex;align-items:center;margin-top:12px;gap:14px;}.ico{width:18px;height:18px;color:var(--ink-faint);}.send{margin-left:auto;width:30px;height:30px;border-radius:9px;background:var(--clay);display:flex;align-items:center;justify-content:center;}.send svg{width:15px;height:15px;color:#fff;}.disclaimer{text-align:center;font-size:11.5px;color:var(--ink-faint);margin-top:9px;}
   .back-link{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-faint);text-decoration:none;padding:5px 10px 8px;transition:color .12s;}.back-link:hover{color:var(--clay-deep);}.back-link svg{flex-shrink:0;}
+  @keyframes scene-hint{0%,100%{box-shadow:none;transform:translateX(0)}25%,75%{transform:translateX(5px);box-shadow:inset 0 0 0 2px var(--clay),5px 0 18px rgba(217,119,87,.25);background:#EDE9DF !important}}
+  .scene-hint-anim{animation:scene-hint 1.4s ease-in-out;}
+  .scene-intro-tip{position:fixed;background:var(--ink);color:#fff;font-size:12.5px;font-weight:500;padding:9px 15px 9px 12px;border-radius:10px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s ease;z-index:9999;display:flex;align-items:center;gap:9px;box-shadow:0 4px 22px rgba(0,0,0,.24);}
+  .scene-intro-tip.vis{opacity:1;}
+  .scene-intro-tip::before{content:'';position:absolute;top:50%;left:-7px;transform:translateY(-50%);width:0;height:0;border:7px solid transparent;border-right-color:var(--ink);border-left-width:0;}
+  .scene-intro-tip .tdot{width:7px;height:7px;border-radius:50%;background:var(--clay);flex-shrink:0;}
 </style>
 </head>
 <body>
@@ -216,6 +222,7 @@
   const metas={dag:'Tirsdag 24. juni · 08:30',kontrakt:'Leverandoravtale_Vestland_Tech_2023.pdf',gdpr:'GDPR art. 33 · 72-timersfristen løper'};
   function switchScene(id,el){document.querySelectorAll('.recent').forEach(r=>r.classList.remove('active'));el.classList.add('active');document.querySelectorAll('.scene').forEach(s=>s.classList.remove('active'));document.getElementById('scene-'+id).classList.add('active');document.getElementById('topbar-meta').textContent=metas[id];}
   document.getElementById('topbar-meta').textContent=metas.kontrakt;
+window.addEventListener('load',function(){var tip=document.createElement('div');tip.className='scene-intro-tip';tip.innerHTML='<span class="tdot"></span>3 scener – fra enkelt til avansert';document.body.appendChild(tip);setTimeout(function(){var items=document.querySelectorAll('.recent');if(items.length>=2){var r=items[1].getBoundingClientRect();tip.style.top=(r.top+r.height/2-18)+'px';tip.style.left=(r.right+14)+'px';}tip.classList.add('vis');items.forEach(function(el,i){setTimeout(function(){el.classList.add('scene-hint-anim');setTimeout(function(){el.classList.remove('scene-hint-anim');},1500);},400+i*600);});setTimeout(function(){tip.classList.remove('vis');setTimeout(function(){tip.remove();},500);},4200);},1000);});
 </script>
 </body>
 </html>
