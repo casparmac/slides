@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude – Markedsavdeling</title>
+<style>
+  :root{
+    --bg:#FAF9F5;--sidebar:#F2F0E9;--sidebar-border:#E6E3D9;--ink:#262624;--ink-soft:#605F5A;
+    --ink-faint:#8C8A82;--clay:#D97757;--clay-deep:#C15F3C;--line:#E8E5DC;--user-bg:#F0EEE6;
+    --green:#3E7C5A;--green-bg:#EDF5F0;--amber:#B85C00;--amber-bg:#FFF4E6;
+    --blue:#2563B0;--blue-bg:#EEF4FF;--purple:#6B35C9;--purple-bg:#F3EEFF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.6;}
+  .app{display:flex;height:100vh;width:100%;overflow:hidden;}
+
+  /* ─── SIDEBAR ─── */
+  .sidebar{width:268px;flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--sidebar-border);
+    display:flex;flex-direction:column;padding:14px 12px;}
+  .brand{display:flex;align-items:center;gap:9px;padding:6px 8px 18px 8px;}
+  .brand .star{width:22px;height:22px;flex-shrink:0;}
+  .brand .wordmark{font-size:20px;font-weight:600;letter-spacing:-0.01em;color:var(--ink);}
+  .newchat{display:flex;align-items:center;gap:10px;background:var(--clay);color:#fff;border:none;
+    border-radius:10px;padding:9px 12px;font-size:14px;font-weight:500;cursor:pointer;width:100%;margin-bottom:18px;}
+  .newchat svg{width:16px;height:16px;}
+  .nav-item{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:8px;color:var(--ink-soft);font-size:14px;cursor:pointer;user-select:none;}
+  .nav-item svg{width:16px;height:16px;opacity:.75;}
+  .nav-item:hover{background:#EAE7DE;}
+  .sect-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);padding:18px 10px 6px 10px;}
+
+  .recent{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;border-radius:8px;
+    font-size:13.5px;color:var(--ink-soft);cursor:pointer;user-select:none;transition:background .12s;}
+  .recent .r-icon{width:15px;height:15px;flex-shrink:0;margin-top:2px;opacity:.55;}
+  .recent .r-text{overflow:hidden;}
+  .recent .r-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;}
+  .recent .r-sub{font-size:12px;color:var(--ink-faint);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .recent.active{background:#E3DFD3;color:var(--ink);}
+  .recent.active .r-title{font-weight:600;color:var(--ink);}
+  .recent:not(.active):hover{background:#EAE7DE;}
+
+  .conn-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);padding:14px 10px 8px 10px;}
+  .conn-item{display:flex;align-items:center;gap:9px;padding:6px 10px;border-radius:8px;font-size:13px;color:var(--ink-soft);}
+  .conn-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;}
+  .conn-name{font-weight:500;color:var(--ink);}
+
+  .sidebar-foot{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid var(--sidebar-border);padding-top:14px;margin-top:auto;}
+  .avatar{width:28px;height:28px;border-radius:50%;background:#4A4946;color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .acct{font-size:13px;color:var(--ink-soft);line-height:1.3;min-width:0;}
+  .acct b{display:block;color:var(--ink);font-weight:600;font-size:13px;}
+
+  /* ─── MAIN ─── */
+  .main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative;}
+  .topbar{height:56px;flex-shrink:0;display:flex;align-items:center;gap:8px;padding:0 22px;border-bottom:1px solid var(--line);}
+  .model{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;color:var(--ink);padding:6px 8px;border-radius:8px;cursor:pointer;}
+  .model svg{width:13px;height:13px;opacity:.6;}
+  .topbar .spacer{flex:1;}
+  .topbar-meta{font-size:13px;color:var(--ink-faint);}
+  .pill{font-size:12.5px;color:var(--ink-soft);border:1px solid var(--line);border-radius:20px;padding:5px 12px;display:flex;align-items:center;gap:6px;}
+  .pill svg{width:13px;height:13px;}
+
+  /* ─── SCENES ─── */
+  .scene{display:none;flex:1;flex-direction:column;min-height:0;overflow:hidden;}
+  .scene.active{display:flex;}
+  .scroll{flex:1;overflow-y:auto;}
+  .thread{max-width:740px;margin:0 auto;padding:34px 24px 120px 24px;}
+
+  /* ─── MESSAGES ─── */
+  .turn-user{display:flex;justify-content:flex-end;margin-bottom:30px;}
+  .bubble{background:var(--user-bg);border:1px solid var(--line);border-radius:16px;padding:15px 18px;max-width:90%;font-size:15px;}
+  .attach-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+  .attach{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:13px;color:var(--ink-soft);}
+  .attach svg{width:15px;height:15px;color:var(--clay);}
+
+  .turn-claude{display:flex;gap:16px;margin-bottom:32px;}
+  .c-star{width:26px;height:26px;flex-shrink:0;margin-top:2px;}
+  .c-body{flex:1;min-width:0;}
+  .c-body p{margin-bottom:14px;color:var(--ink-soft);}
+  .c-body p.lead{color:var(--ink);}
+
+  /* Tool calls */
+  .tool-strip{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;}
+  .tool-call{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-faint);
+    border:1px solid var(--line);border-radius:8px;padding:5px 10px;background:#fff;}
+  .tool-call svg{width:13px;height:13px;color:var(--clay);}
+  .tc-label{color:var(--ink-soft);}
+  .tc-value{color:var(--ink);font-weight:500;}
+
+  /* Posts / cards */
+  .post{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px;background:#fff;}
+  .post-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+  .channel-badge{display:flex;align-items:center;gap:6px;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--clay-deep);}
+  .channel-badge svg{width:14px;height:14px;}
+  .post-format{margin-left:auto;font-size:11.5px;color:var(--ink-faint);border:1px solid var(--line);border-radius:6px;padding:2px 8px;}
+  .post-text{font-size:14.5px;color:var(--ink);line-height:1.65;}
+  .post-tags{margin-top:8px;font-size:13px;color:var(--clay-deep);}
+  .post-note{margin-top:9px;font-size:12.5px;color:var(--ink-faint);font-style:italic;}
+
+  .divider-label{font-size:12px;font-weight:600;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.04em;
+    margin:22px 0 10px;display:flex;align-items:center;gap:8px;}
+  .divider-label::after{content:'';flex:1;height:1px;background:var(--line);}
+
+  /* Metric cards */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;}
+  .card .card-label{font-size:12px;color:var(--ink-faint);font-weight:500;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;}
+  .card .card-value{font-size:24px;font-weight:700;color:var(--ink);line-height:1.2;}
+  .card .card-delta{font-size:12.5px;margin-top:4px;}
+
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px;}
+  .metric{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;}
+  .metric .m-label{font-size:11.5px;color:var(--ink-faint);font-weight:500;margin-bottom:3px;}
+  .metric .m-val{font-size:22px;font-weight:700;color:var(--ink);line-height:1.1;}
+  .metric .m-delta{font-size:12px;margin-top:3px;}
+
+  .up{color:var(--green);}
+  .down{color:#C0392B;}
+
+  /* Table */
+  .data-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:18px;}
+  .data-table th{text-align:left;padding:8px 12px;background:var(--sidebar);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);border-bottom:1px solid var(--line);}
+  .data-table td{padding:9px 12px;border-bottom:1px solid var(--line);color:var(--ink-soft);}
+  .data-table td:first-child{color:var(--ink);font-weight:500;}
+  .data-table tr:last-child td{border-bottom:none;}
+  .badge{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:20px;}
+  .badge.high{background:var(--green-bg);color:var(--green);}
+  .badge.med{background:var(--amber-bg);color:var(--amber);}
+  .badge.low{background:#F5F5F5;color:var(--ink-faint);}
+
+  /* Alerts */
+  .alert{border-radius:10px;padding:12px 16px;margin-bottom:10px;display:flex;gap:11px;align-items:flex-start;}
+  .alert svg{width:16px;height:16px;flex-shrink:0;margin-top:2px;}
+  .alert.warn{background:var(--amber-bg);border:1px solid #FFD9A0;}
+  .alert.warn svg{color:var(--amber);}
+  .alert.info{background:var(--blue-bg);border:1px solid #C3D9FF;}
+  .alert.info svg{color:var(--blue);}
+  .alert.good{background:var(--green-bg);border:1px solid #B3DCC7;}
+  .alert.good svg{color:var(--green);}
+  .alert-title{font-weight:600;font-size:13.5px;color:var(--ink);}
+  .alert-body{font-size:13px;color:var(--ink-soft);margin-top:2px;}
+
+  /* Insight */
+  .insight{background:var(--blue-bg);border:1px solid #C3D9FF;border-radius:12px;padding:14px 18px;margin-bottom:14px;}
+  .insight .insight-title{font-size:13px;font-weight:700;color:var(--blue);margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+  .insight .insight-title svg{width:14px;height:14px;}
+  .insight p{font-size:13.5px;color:var(--ink-soft);margin:0;}
+
+  /* Calendar */
+  .section-h{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+    color:var(--ink-faint);margin:20px 0 10px;display:flex;align-items:center;gap:8px;}
+  .section-h::after{content:'';flex:1;height:1px;background:var(--line);}
+  .cal-item{display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);}
+  .cal-item:last-child{border-bottom:none;}
+  .cal-time{font-size:12.5px;color:var(--ink-faint);font-weight:500;width:50px;flex-shrink:0;padding-top:2px;}
+  .cal-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+  .cal-dot.primary{background:var(--clay);}
+  .cal-dot.secondary{background:#C3D9FF;}
+  .cal-dot.tertiary{background:#B3DCC7;}
+  .cal-title{font-size:14px;font-weight:600;color:var(--ink);}
+  .cal-sub{font-size:12.5px;color:var(--ink-faint);margin-top:1px;}
+  .cal-prep{font-size:12px;color:var(--clay-deep);margin-top:3px;font-weight:500;cursor:pointer;}
+
+  /* Tasks */
+  .task-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);}
+  .task-item:last-child{border-bottom:none;}
+  .task-cb{width:16px;height:16px;border:2px solid var(--line);border-radius:4px;flex-shrink:0;margin-top:2px;}
+  .task-text{font-size:14px;color:var(--ink);}
+  .task-meta{font-size:12px;color:var(--ink-faint);margin-top:1px;}
+  .tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;margin-right:4px;}
+  .tag.urgent{background:var(--amber-bg);color:var(--amber);}
+  .tag.today{background:var(--green-bg);color:var(--green);}
+  .tag.review{background:var(--purple-bg);color:var(--purple);}
+
+  /* Chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+  .chip{font-size:13px;color:var(--clay-deep);border:1px solid #F0C4B0;border-radius:20px;padding:6px 14px;cursor:pointer;background:#fff;}
+  .chip:hover{background:#FEF0EB;}
+
+  /* Note */
+  .note{background:#F4F1E9;border-left:3px solid var(--clay);border-radius:0 10px 10px 0;padding:13px 16px;margin-top:16px;font-size:13.5px;color:var(--ink-soft);}
+  .note b{color:var(--ink);}
+
+  /* Composer */
+  .composer-wrap{position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 70%,rgba(250,249,245,0));padding:14px 24px 22px;}
+  .composer{max-width:740px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 18px rgba(60,55,45,.06);padding:14px 16px 10px;}
+  .composer .ph{color:var(--ink-faint);font-size:15px;}
+  .composer .row{display:flex;align-items:center;margin-top:12px;gap:14px;}
+  .ico{width:18px;height:18px;color:var(--ink-faint);}
+  .send{margin-left:auto;width:30px;height:30px;border-radius:9px;background:var(--clay);display:flex;align-items:center;justify-content:center;}
+  .send svg{width:15px;height:15px;color:#fff;}
+  .disclaimer{text-align:center;font-size:11.5px;color:var(--ink-faint);margin-top:9px;}
+  .back-link{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-faint);text-decoration:none;padding:5px 10px 8px;transition:color .12s;}.back-link:hover{color:var(--clay-deep);}.back-link svg{flex-shrink:0;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+  <aside class="sidebar">
+    <a href="index.html" class="back-link"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>Alle roller</a>
+
+    <div class="brand">
+      <svg class="star" viewBox="0 0 24 24"><path fill="#D97757" d="M12 1.5l1.9 6.3 6.3-1.9-4.4 4.7 4.6 4.6-6.5-1.8L12 22.5l-1.9-6.6-6.5 1.8 4.6-4.6L3.8 6l6.3 1.9z"/></svg>
+      <span class="wordmark">Claude</span>
+    </div>
+
+    <button class="newchat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      Ny samtale
+    </button>
+
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+      Søk i samtaler
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>
+      Prosjekter
+    </div>
+
+    <div class="sect-label">Markedsavdeling</div>
+
+    <!-- NAV: Dag -->
+    <div class="recent" data-scene="dag" onclick="switchScene('dag', this)">
+      <svg class="r-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      <div class="r-text">
+        <div class="r-title">Dagen i dag</div>
+        <div class="r-sub">Morgenbriefing · markedssjef</div>
+      </div>
+    </div>
+
+    <!-- NAV: CRM -->
+    <div class="recent" data-scene="crm" onclick="switchScene('crm', this)">
+      <svg class="r-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      <div class="r-text">
+        <div class="r-title">CRM-analyse</div>
+        <div class="r-sub">Segmenter · kampanjeytelse</div>
+      </div>
+    </div>
+
+    <!-- NAV: Dokument -->
+    <div class="recent active" data-scene="dok" onclick="switchScene('dok', this)">
+      <svg class="r-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+      <div class="r-text">
+        <div class="r-title">Merkevareguide + brief</div>
+        <div class="r-sub">Kampanjetekst · produktlansering</div>
+      </div>
+    </div>
+
+    <div class="conn-label">Tilkoblinger</div>
+    <div class="conn-item"><div class="conn-dot"></div><span class="conn-name">HubSpot CRM</span></div>
+    <div class="conn-item"><div class="conn-dot"></div><span class="conn-name">Google Analytics 4</span></div>
+    <div class="conn-item"><div class="conn-dot"></div><span class="conn-name">Outlook Kalender</span></div>
+    <div class="conn-item"><div class="conn-dot"></div><span class="conn-name">Salesforce</span></div>
+
+    <div class="sidebar-foot">
+      <div class="avatar">LB</div>
+      <div class="acct"><b>Lene Berg</b>Markedssjef · Team-plan</div>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════ MAIN ═══════════════════ -->
+  <div class="main">
+
+    <!-- ─── TOPBAR ─── -->
+    <div class="topbar">
+      <div class="model">
+        Claude Sonnet 4.6
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="spacer"></div>
+      <span class="topbar-meta" id="topbar-meta">Tirsdag 24. juni · 08:14</span>
+      <div class="pill" style="margin-left:12px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Data deles ikke til trening
+      </div>
+    </div>
+
+    <!-- ═══════════════════ SCENE 1: DAGEN I DAG ═══════════════════ -->
+    <div class="scene" id="scene-dag">
+      <div class="scroll">
+        <div class="thread">
+
+          <div class="turn-user">
+            <div class="bubble">
+              God morgen. Gi meg en rask oversikt over dagen – hva som skjer med kampanjene, hvem jeg møter og hva som haster.
+            </div>
+          </div>
+
+          <div class="turn-claude">
+            <svg class="c-star" viewBox="0 0 24 24"><path fill="#D97757" d="M12 1.5l1.9 6.3 6.3-1.9-4.4 4.7 4.6 4.6-6.5-1.8L12 22.5l-1.9-6.6-6.5 1.8 4.6-4.6L3.8 6l6.3 1.9z"/></svg>
+            <div class="c-body">
+              <div class="tool-strip">
+                <div class="tool-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/></svg>HubSpot CRM</div>
+                <div class="tool-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/></svg>Google Analytics 4</div>
+                <div class="tool-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>Outlook Kalender</div>
+                <div class="tool-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/></svg>Asana</div>
+              </div>
+
+              <p class="lead">God morgen, Lene. Her er det som teller i dag.</p>
+
+              <div class="alert warn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <div>
+                  <div class="alert-title">LinkedIn-kampanjen brukt opp budsjettet</div>
+                  <div class="alert-body">«Effektivisering 2025» har brukt 94% av månedlig budsjett – det gjenstår 7 dager av måneden. Må godkjenne tilleggsbudsjett eller pause i dag.</div>
+                </div>
+              </div>
+              <div class="alert good">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                <div>
+                  <div class="alert-title">Webinaret fra i går: 287 påmeldte</div>
+                  <div class="alert-body">«AI i praksis» slo rekord med 34% fremmøterate. 41 deltagere lastet ned whitepaper – 18 er allerede registrert som MQL i HubSpot.</div>
+                </div>
+              </div>
+              <div class="alert info">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <div>
+                  <div class="alert-title">Norsk Industri AS – svar ventes</div>
+                  <div class="alert-body">Kari Andreassen åpnet tilbudet to ganger i går ettermiddag. Kontrakt utløper 15. august – godt tidspunkt for oppfølging i dag.</div>
+                </div>
+              </div>
+
+              <div class="section-h">Gårsdagens tall</div>
+              <div class="metrics">
+                <div class="metric"><div class="m-label">Nettsidebesøk</div><div class="m-val">4 820</div><div class="m-delta up">↑ 12% vs snitt</div></div>
+                <div class="metric"><div class="m-label">Nye MQL</div><div class="m-val">23</div><div class="m-delta up">↑ 6 vs mandag</div></div>
+                <div class="metric"><div class="m-label">E-post åpningsrate</div><div class="m-val">41%</div><div class="m-delta up">↑ 8pp vs snitt</div></div>
+                <div class="metric"><div class="m-label">CPC – LinkedIn</div><div class="m-val">38 kr</div><div class="m-delta down">↑ 14% vs mål</div></div>
+              </div>
+
+              <div class="section-h">Møter i dag</div>
+              <div class="cal-item">
+                <div class="cal-time">09:00</div>
+                <div class="cal-dot primary"></div>
+                <div><div class="cal-title">Kampanjegjennomgang – markedsteam</div><div class="cal-sub">5 deltakere · Teams · 45 min</div><div class="cal-prep">→ Forbered agenda basert på gårsdagens tall</div></div>
+              </div>
+              <div class="cal-item">
+                <div class="cal-time">11:30</div>
+                <div class="cal-dot secondary"></div>
+                <div><div class="cal-title">Budsjettmøte – CFO og markedssjef</div><div class="cal-sub">2 deltakere · Møterom A3 · 30 min</div><div class="cal-prep">→ Lag budsjettforslag for LinkedIn-utvidelse</div></div>
+              </div>
+              <div class="cal-item">
+                <div class="cal-time">14:00</div>
+                <div class="cal-dot tertiary"></div>
+                <div><div class="cal-title">Demo – ny martech-leverandør</div><div class="cal-sub">4 deltakere · Teams · 60 min · CRM-integrasjon og lead scoring</div></div>
+              </div>
+
+              <div class="section-h">Haster i dag</div>
+              <div class="task-item">
+                <div class="task-cb"></div>
+                <div><div class="task-text">Godkjenn tilleggsbudsjett eller pause LinkedIn-kampanje</div><div class="task-meta"><span class="tag urgent">Haster</span>Kampanjebudsjettet er oppbrukt</div></div>
+              </div>
+              <div class="task-item">
+                <div class="task-cb"></div>
+                <div><div class="task-text">Send oppfølging til Kari Andreassen – Norsk Industri AS</div><div class="task-meta"><span class="tag urgent">Haster</span>Tilbudet åpnet 2× i går · Kontrakt utløper 15. aug</div></div>
+              </div>
+              <div class="task-item">
+                <div class="task-cb"></div>
+                <div><div class="task-text">Kvalifiser 18 nye MQL fra webinaret</div><div class="task-meta"><span class="tag today">I dag</span>Hentet fra HubSpot</div></div>
+              </div>
+              <div class="task-item">
+                <div class="task-cb"></div>
+                <div><div class="task-text">Godkjenn nyhetsbrev uke 26 – frist kl. 16</div><div class="task-meta"><span class="tag review">Til gjennomgang</span>Asana · Tildelt av Andreas K.</div></div>
+              </div>
+
+              <div class="chips">
+                <div class="chip">Lag agenda til 09:00-møtet</div>
+                <div class="chip">Skriv oppfølging til Norsk Industri</div>
+                <div class="chip">Budsjettforslag LinkedIn</div>
+                <div class="chip">Kvalifiser webinar-MQL</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <div class="composer-wrap">
+        <div class="composer">
+          <div class="ph">Hva vil du ta tak i først?</div>
+          <div class="row">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15V8a2 2 0 00-2-2h-3l-2-2H6a2 2 0 00-2 2v9"/><path d="M12 11v6M9 14h6"/></svg>
+            <div class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+          </div>
+        </div>
+        <div class="disclaimer">Claude kan gjøre feil. Kontroller viktige opplysninger.</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ SCENE 2: CRM ═══════════════════ -->
+    <div class="scene" id="scene-crm">
+      <div class="scroll">
+        <div class="thread">
+
+          <div class="turn-user">
+            <div class="bubble">
+              Hvilke segmenter gir oss best konvertering fra MQL til SQL akkurat nå? Og er det noen kampanjer vi bør skalere opp basert på siste 30 dager?
+            </div>
+          </div>
+
+          <div class="turn-claude">
+            <svg class="c-star" viewBox="0 0 24 24"><path fill="#D97757" d="M12 1.5l1.9 6.3 6.3-1.9-4.4 4.7 4.6 4.6-6.5-1.8L12 22.5l-1.9-6.6-6.5 1.8 4.6-4.6L3.8 6l6.3 1.9z"/></svg>
+            <div class="c-body">
+              <div class="tool-call" style="display:inline-flex;margin-bottom:14px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></svg>
+                <span class="tc-label">Henter fra</span>&nbsp;<span class="tc-value">HubSpot CRM</span>&nbsp;<span class="tc-label">— MQL/SQL-konvertering siste 30 dager</span>
+              </div>
+              <p class="lead">Tre segmenter skiller seg klart ut, og én kampanje er klar for oppskalering.</p>
+
+              <div class="cards">
+                <div class="card"><div class="card-label">Beste segment</div><div class="card-value">Enterprise SaaS</div><div class="card-delta up">↑ 34% MQL→SQL-rate</div></div>
+                <div class="card"><div class="card-label">Høyest volum</div><div class="card-value">SMB Industri</div><div class="card-delta up">↑ 18% MQL→SQL-rate</div></div>
+                <div class="card"><div class="card-label">Lavest konvertering</div><div class="card-value">Offentlig sektor</div><div class="card-delta down">↓ 9% MQL→SQL-rate</div></div>
+                <div class="card"><div class="card-label">Ny MQL siste 30d</div><div class="card-value">412</div><div class="card-delta up">↑ 22% vs forrige periode</div></div>
+              </div>
+
+              <table class="data-table">
+                <thead><tr><th>Kampanje</th><th>Kanal</th><th>MQL</th><th>SQL-rate</th><th>Anbefaling</th></tr></thead>
+                <tbody>
+                  <tr><td>«Effektivisering 2025»</td><td>LinkedIn</td><td>148</td><td>38%</td><td><span class="badge high">Skaler opp</span></td></tr>
+                  <tr><td>«Gratis analyse-rapport»</td><td>E-post</td><td>94</td><td>27%</td><td><span class="badge high">Skaler opp</span></td></tr>
+                  <tr><td>«Webinar: AI i praksis»</td><td>LinkedIn + E-post</td><td>71</td><td>21%</td><td><span class="badge med">Optimaliser</span></td></tr>
+                  <tr><td>«Google Ads – brand»</td><td>Google</td><td>99</td><td>11%</td><td><span class="badge low">Vurder pause</span></td></tr>
+                </tbody>
+              </table>
+
+              <div class="insight">
+                <div class="insight-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                  Mønster fra CRM-dataene
+                </div>
+                <p>«Effektivisering 2025» på LinkedIn treffer Enterprise SaaS-segmentet uforholdsmessig godt — 67% av de konverterte MQL-ene herfra går til enterprise-avtaler. Budsjettet kan dobles uten at kvaliteten faller, basert på siste 60 dagers data.</p>
+              </div>
+              <p>Vil du at jeg skal sette opp et forslag til budsjettomfordeling, eller hente detaljerte lead-profiler for de best konverterende kampanjene?</p>
+            </div>
+          </div>
+
+          <div class="turn-user">
+            <div class="bubble">
+              Ja – lag et budsjettforslag for neste måned, og sjekk om vi har kontrakter som nærmer seg fornyelse blant de varme leadsene.
+            </div>
+          </div>
+
+          <div class="turn-claude">
+            <svg class="c-star" viewBox="0 0 24 24"><path fill="#D97757" d="M12 1.5l1.9 6.3 6.3-1.9-4.4 4.7 4.6 4.6-6.5-1.8L12 22.5l-1.9-6.6-6.5 1.8 4.6-4.6L3.8 6l6.3 1.9z"/></svg>
+            <div class="c-body">
+              <div class="tool-call" style="display:inline-flex;margin-bottom:14px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></svg>
+                <span class="tc-label">Henter fra</span>&nbsp;<span class="tc-value">Salesforce</span>&nbsp;<span class="tc-label">— kontraktsstatus varme leads</span>
+              </div>
+              <p class="lead">Her er budsjettforslaget og kontraktsfornyelsene som haster.</p>
+
+              <table class="data-table">
+                <thead><tr><th>Kampanje</th><th>Nåværende</th><th>Foreslått</th><th>Endring</th></tr></thead>
+                <tbody>
+                  <tr><td>«Effektivisering 2025» (LinkedIn)</td><td>42 000 kr</td><td>84 000 kr</td><td><span class="badge high">+100%</span></td></tr>
+                  <tr><td>«Gratis analyse-rapport» (E-post)</td><td>18 000 kr</td><td>28 000 kr</td><td><span class="badge high">+56%</span></td></tr>
+                  <tr><td>«Webinar: AI i praksis»</td><td>24 000 kr</td><td>24 000 kr</td><td><span class="badge low">Uendret</span></td></tr>
+                  <tr><td>Google Ads – brand</td><td>36 000 kr</td><td>0 kr</td><td><span class="badge low">Pause</span></td></tr>
+                  <tr><td>Ny: Retargeting – Enterprise</td><td>—</td><td>14 000 kr</td><td><span class="badge med">Ny</span></td></tr>
+                </tbody>
+              </table>
+              <p style="font-size:13px;color:var(--ink-faint);">Totalt budsjett holdes innenfor rammen: 150 000 kr/mnd</p>
+
+              <p class="lead" style="margin-top:16px;">3 varme leads med kontrakt som utløper innen 60 dager:</p>
+              <table class="data-table">
+                <thead><tr><th>Selskap</th><th>Kontaktperson</th><th>Utløper</th><th>Verdi</th></tr></thead>
+                <tbody>
+                  <tr><td>Norsk Industri AS</td><td>Kari Andreassen, CTO</td><td>15. aug</td><td>480 000 kr/år</td></tr>
+                  <tr><td>Fjord Logistikk</td><td>Per Haugen, COO</td><td>22. aug</td><td>360 000 kr/år</td></tr>
+                  <tr><td>Solberg & Partnere</td><td>Lene Dahl, CEO</td><td>1. sep</td><td>220 000 kr/år</td></tr>
+                </tbody>
+              </table>
+
+              <div class="note">
+                <b>Neste steg:</b> Vil du at jeg lager e-postutkast til de tre fornyelseskontaktene, eller eksporterer budsjettforslaget til et regneark for godkjenning?
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <div class="composer-wrap">
+        <div class="composer">
+          <div class="ph">Svar til Claude …</div>
+          <div class="row">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15V8a2 2 0 00-2-2h-3l-2-2H6a2 2 0 00-2 2v9"/><path d="M12 11v6M9 14h6"/></svg>
+            <div class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+          </div>
+        </div>
+        <div class="disclaimer">Claude kan gjøre feil. Kontroller viktige opplysninger.</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ SCENE 3: DOKUMENT ═══════════════════ -->
+    <div class="scene active" id="scene-dok">
+      <div class="scroll">
+        <div class="thread">
+
+          <div class="turn-user">
+            <div class="bubble">
+              <div class="attach-row">
+                <div class="attach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>Merkevareguide_2025.pdf</div>
+                <div class="attach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>Produktlansering_Brief.pdf</div>
+              </div>
+              Neste uke lanserer vi «Horizon» – vår nye B2B-plattform. Bruk merkevareguiden og briefen, og lag kampanjetekster til LinkedIn og e-post. Vi vil ha en variant tilpasset IT-sjefer og en til innkjøpsansvarlige.
+            </div>
+          </div>
+
+          <div class="turn-claude">
+            <svg class="c-star" viewBox="0 0 24 24"><path fill="#D97757" d="M12 1.5l1.9 6.3 6.3-1.9-4.4 4.7 4.6 4.6-6.5-1.8L12 22.5l-1.9-6.6-6.5 1.8 4.6-4.6L3.8 6l6.3 1.9z"/></svg>
+            <div class="c-body">
+              <p class="lead">Her er kampanjetekstene, tilpasset de to målgruppene og holdt i tonen fra merkevareguiden — klar, direkte og løsningsorientert.</p>
+
+              <div class="divider-label">IT-sjef</div>
+
+              <div class="post">
+                <div class="post-header">
+                  <div class="channel-badge">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                    LinkedIn
+                  </div>
+                  <span class="post-format">Organisk innlegg</span>
+                </div>
+                <div class="post-text">Sikkerhetsgjennomganger. Integrasjoner som ikke snakker sammen. Onboarding som tar måneder.<br><br>Horizon samler systemene dine – og gir IT-teamet kontroll fra dag én. Null vendor lock-in. Full revisjonssporing. API-first.<br><br>Se hva plattformen kan gjøre for din infrastruktur →</div>
+                <div class="post-tags">#B2Btech #ITledelse #Horizon</div>
+              </div>
+
+              <div class="post">
+                <div class="post-header">
+                  <div class="channel-badge">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    E-post
+                  </div>
+                  <span class="post-format">Emnefeltet</span>
+                </div>
+                <div class="post-text"><strong>«Horizon er live – og IT-teamet ditt leder an»</strong></div>
+                <div class="post-note">Brødtekst: Fokus på integrasjon, sikkerhet og onboarding-tid. CTA: «Book teknisk demo».</div>
+              </div>
+
+              <div class="divider-label">Innkjøpsansvarlig</div>
+
+              <div class="post">
+                <div class="post-header">
+                  <div class="channel-badge">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                    LinkedIn
+                  </div>
+                  <span class="post-format">Organisk innlegg</span>
+                </div>
+                <div class="post-text">Nye systemer som koster mer enn budsjettert. Implementeringer som sprekker. Leverandører som forsvinner etter signering.<br><br>Horizon ble bygget for å gi innkjøp forutsigbarhet: fast pris, trinnvis utrulling og målbare resultater innen 90 dager.<br><br>Les hva kundene sier →</div>
+                <div class="post-tags">#innkjøp #B2B #Horizon</div>
+              </div>
+
+              <div class="post">
+                <div class="post-header">
+                  <div class="channel-badge">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    E-post
+                  </div>
+                  <span class="post-format">Emnefeltet</span>
+                </div>
+                <div class="post-text"><strong>«ROI innen 90 dager – eller pengene tilbake»</strong></div>
+                <div class="post-note">Brødtekst: Fokus på TCO, garantert implementeringstid og referansekunder. CTA: «Last ned business case».</div>
+              </div>
+
+              <p>Tekstene følger merkevareguidens prinsipper om direkte språk og problemfokusert åpning. Vil du ha kortere versjoner for annonser, eller varianter for andre segmenter?</p>
+
+              <div class="note">
+                <b>Klar til gjennomgang — ikke publisering.</b> Disse tekstene er utgangspunkt for markedsteamet å redigere. Kreativ retning og endelig godkjenning ligger hos dere; Claude tar dere fra blankt ark til redigering — og det er der tiden spares.
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <div class="composer-wrap">
+        <div class="composer">
+          <div class="ph">Svar til Claude …</div>
+          <div class="row">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15V8a2 2 0 00-2-2h-3l-2-2H6a2 2 0 00-2 2v9"/><path d="M12 11v6M9 14h6"/></svg>
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+            <div class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+          </div>
+        </div>
+        <div class="disclaimer">Claude kan gjøre feil. Kontroller viktige opplysninger.</div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+  const metas = {
+    dag: 'Tirsdag 24. juni · 08:14',
+    crm: 'HubSpot · Salesforce tilkoblet',
+    dok: 'Merkevareguide_2025.pdf · Brief vedlagt'
+  };
+
+  function switchScene(id, el) {
+    // Update sidebar active state
+    document.querySelectorAll('.recent').forEach(r => r.classList.remove('active'));
+    el.classList.add('active');
+
+    // Swap scene
+    document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+    document.getElementById('scene-' + id).classList.add('active');
+
+    // Update topbar meta
+    document.getElementById('topbar-meta').textContent = metas[id];
+  }
+  document.getElementById("topbar-meta").textContent=metas.dok;
+</script>
+</body>
+</html>

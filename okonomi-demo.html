@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude – Økonomiavdeling</title>
+<style>
+  :root{--bg:#FAF9F5;--sidebar:#F2F0E9;--sidebar-border:#E6E3D9;--ink:#262624;--ink-soft:#605F5A;--ink-faint:#8C8A82;--clay:#D97757;--clay-deep:#C15F3C;--line:#E8E5DC;--user-bg:#F0EEE6;--green:#3E7C5A;--green-bg:#EDF5F0;--amber:#B85C00;--amber-bg:#FFF4E6;--blue:#2563B0;--blue-bg:#EEF4FF;--purple:#6B35C9;--purple-bg:#F3EEFF;}
+  *{box-sizing:border-box;margin:0;padding:0;}html,body{height:100%;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.6;}
+  .app{display:flex;height:100vh;width:100%;overflow:hidden;}
+  .sidebar{width:268px;flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--sidebar-border);display:flex;flex-direction:column;padding:14px 12px;}
+  .brand{display:flex;align-items:center;gap:9px;padding:6px 8px 18px 8px;}.brand .star{width:22px;height:22px;}.brand .wordmark{font-size:20px;font-weight:600;letter-spacing:-0.01em;}
+  .newchat{display:flex;align-items:center;gap:10px;background:var(--clay);color:#fff;border:none;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:500;cursor:pointer;width:100%;margin-bottom:18px;}
+  .newchat svg{width:16px;height:16px;}
+  .nav-item{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:8px;color:var(--ink-soft);font-size:14px;cursor:pointer;}
+  .nav-item svg{width:16px;height:16px;opacity:.75;}.nav-item:hover{background:#EAE7DE;}
+  .sect-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);padding:18px 10px 6px 10px;}
+  .recent{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;border-radius:8px;font-size:13.5px;color:var(--ink-soft);cursor:pointer;transition:background .12s;}
+  .recent .r-icon{width:15px;height:15px;flex-shrink:0;margin-top:2px;opacity:.55;}.recent .r-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;}.recent .r-sub{font-size:12px;color:var(--ink-faint);margin-top:1px;}
+  .recent.active{background:#E3DFD3;color:var(--ink);}.recent.active .r-title{font-weight:600;}.recent:not(.active):hover{background:#EAE7DE;}
+  .conn-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);padding:14px 10px 8px 10px;}
+  .conn-item{display:flex;align-items:center;gap:9px;padding:6px 10px;font-size:13px;color:var(--ink-soft);}.conn-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;}.conn-name{font-weight:500;color:var(--ink);}
+  .sidebar-foot{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid var(--sidebar-border);padding-top:14px;}
+  .avatar{width:28px;height:28px;border-radius:50%;background:#4A4946;color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .acct{font-size:13px;color:var(--ink-soft);line-height:1.3;}.acct b{display:block;color:var(--ink);font-weight:600;font-size:13px;}
+  .main{flex:1;display:flex;flex-direction:column;min-width:0;}
+  .topbar{height:56px;flex-shrink:0;display:flex;align-items:center;gap:8px;padding:0 22px;border-bottom:1px solid var(--line);}
+  .model{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;padding:6px 8px;border-radius:8px;cursor:pointer;}.model svg{width:13px;height:13px;opacity:.6;}
+  .topbar .spacer{flex:1;}.topbar-meta{font-size:13px;color:var(--ink-faint);}
+  .pill{font-size:12.5px;color:var(--ink-soft);border:1px solid var(--line);border-radius:20px;padding:5px 12px;display:flex;align-items:center;gap:6px;margin-left:12px;}.pill svg{width:13px;height:13px;}
+  .scene{display:none;flex:1;flex-direction:column;min-height:0;overflow:hidden;}.scene.active{display:flex;}
+  .scroll{flex:1;overflow-y:auto;}.thread{max-width:740px;margin:0 auto;padding:34px 24px 120px 24px;}
+  .turn-user{display:flex;justify-content:flex-end;margin-bottom:30px;}.bubble{background:var(--user-bg);border:1px solid var(--line);border-radius:16px;padding:15px 18px;max-width:90%;font-size:15px;}
+  .attach-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}.attach{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:13px;color:var(--ink-soft);}.attach svg{width:15px;height:15px;color:var(--clay);}
+  .turn-claude{display:flex;gap:16px;margin-bottom:32px;}.c-star{width:26px;height:26px;flex-shrink:0;margin-top:2px;}.c-body{flex:1;min-width:0;}.c-body p{margin-bottom:14px;color:var(--ink-soft);}.c-body p.lead{color:var(--ink);}
+  .tool-strip{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;}.tool-call{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-faint);border:1px solid var(--line);border-radius:8px;padding:5px 10px;background:#fff;}.tool-call svg{width:13px;height:13px;color:var(--clay);}
+  .tc-label{color:var(--ink-soft);}.tc-value{color:var(--ink);font-weight:500;}
+  .section-h{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);margin:20px 0 10px;display:flex;align-items:center;gap:8px;}.section-h::after{content:'';flex:1;height:1px;background:var(--line);}
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px;}.metric{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;}.metric .m-label{font-size:11.5px;color:var(--ink-faint);font-weight:500;margin-bottom:3px;}.metric .m-val{font-size:22px;font-weight:700;color:var(--ink);line-height:1.1;}.metric .m-delta{font-size:12px;margin-top:3px;}
+  .up{color:var(--green);}.down{color:#C0392B;}
+  .alert{border-radius:10px;padding:12px 16px;margin-bottom:10px;display:flex;gap:11px;align-items:flex-start;}.alert svg{width:16px;height:16px;flex-shrink:0;margin-top:2px;}.alert.warn{background:var(--amber-bg);border:1px solid #FFD9A0;}.alert.warn svg{color:var(--amber);}.alert.info{background:var(--blue-bg);border:1px solid #C3D9FF;}.alert.info svg{color:var(--blue);}.alert.good{background:var(--green-bg);border:1px solid #B3DCC7;}.alert.good svg{color:var(--green);}.alert-title{font-weight:600;font-size:13.5px;color:var(--ink);}.alert-body{font-size:13px;color:var(--ink-soft);margin-top:2px;}
+  .cal-item{display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);}.cal-item:last-child{border-bottom:none;}.cal-time{font-size:12.5px;color:var(--ink-faint);font-weight:500;width:50px;flex-shrink:0;padding-top:2px;}.cal-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:5px;}.cal-dot.primary{background:var(--clay);}.cal-dot.secondary{background:#C3D9FF;}.cal-dot.tertiary{background:#B3DCC7;}.cal-title{font-size:14px;font-weight:600;color:var(--ink);}.cal-sub{font-size:12.5px;color:var(--ink-faint);margin-top:1px;}.cal-prep{font-size:12px;color:var(--clay-deep);margin-top:3px;font-weight:500;cursor:pointer;}
+  .task-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);}.task-item:last-child{border-bottom:none;}.task-cb{width:16px;height:16px;border:2px solid var(--line);border-radius:4px;flex-shrink:0;margin-top:2px;}.task-text{font-size:14px;color:var(--ink);}.task-meta{font-size:12px;color:var(--ink-faint);margin-top:1px;}
+  .tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;margin-right:4px;}.tag.urgent{background:var(--amber-bg);color:var(--amber);}.tag.today{background:var(--green-bg);color:var(--green);}.tag.review{background:var(--purple-bg);color:var(--purple);}
+  .data-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:18px;}.data-table th{text-align:left;padding:8px 12px;background:var(--sidebar);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);border-bottom:1px solid var(--line);}.data-table td{padding:9px 12px;border-bottom:1px solid var(--line);color:var(--ink-soft);}.data-table td:first-child{color:var(--ink);font-weight:500;}.data-table tr:last-child td{border-bottom:none;}
+  .badge{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:20px;}.badge.high{background:var(--green-bg);color:var(--green);}.badge.med{background:var(--amber-bg);color:var(--amber);}.badge.low{background:#F5F5F5;color:var(--ink-faint);}.badge.red{background:#FDEAEA;color:#C0392B;}
+  .insight{background:var(--blue-bg);border:1px solid #C3D9FF;border-radius:12px;padding:14px 18px;margin-bottom:14px;}.insight-title{font-size:13px;font-weight:700;color:var(--blue);margin-bottom:6px;display:flex;align-items:center;gap:6px;}.insight-title svg{width:14px;height:14px;}.insight p{font-size:13.5px;color:var(--ink-soft);margin:0;}
+  .sum-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px;}.sum-box h4{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:8px;}.sum-box p{font-size:13.5px;color:var(--ink-soft);margin-bottom:6px;}.sum-box p:last-child{margin-bottom:0;}
+  .note{background:#F4F1E9;border-left:3px solid var(--clay);border-radius:0 10px 10px 0;padding:13px 16px;margin-top:16px;font-size:13.5px;color:var(--ink-soft);}.note b{color:var(--ink);}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}.chip{font-size:13px;color:var(--clay-deep);border:1px solid #F0C4B0;border-radius:20px;padding:6px 14px;cursor:pointer;background:#fff;}.chip:hover{background:#FEF0EB;}
+  .composer-wrap{position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 70%,rgba(250,249,245,0));padding:14px 24px 22px;}.composer{max-width:740px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 18px rgba(60,55,45,.06);padding:14px 16px 10px;}.composer .ph{color:var(--ink-faint);font-size:15px;}.composer .row{display:flex;align-items:center;margin-top:12px;gap:14px;}.ico{width:18px;height:18px;color:var(--ink-faint);}.send{margin-left:auto;width:30px;height:30px;border-radius:9px;background:var(--clay);display:flex;align-items:center;justify-content:center;}.send svg{width:15px;height:15px;color:#fff;}.disclaimer{text-align:center;font-size:11.5px;color:var(--ink-faint);margin-top:9px;}
+  .back-link{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-faint);text-decoration:none;padding:5px 10px 8px;transition:color .12s;}.back-link:hover{color:var(--clay-deep);}.back-link svg{flex-shrink:0;}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a href="index.html" class="back-link"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>Alle roller</a>
+
+    <div class="brand"><svg class="star" viewBox="0 0 24 24"><path fill="#D97757" d="M12 1.5l1.9 6.3 6.3-1.9-4.4 4.7 4.6 4.6-6.5-1.8L12 22.5l-1.9-6.6-6.5 1.8 4.6-4.6L3.8 6l6.3 1.9z"/></svg><span class="wordmark">Claude</span></div>
+    <button class="newchat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Ny samtale</button>
+    <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>Søk i samtaler</div>
+    <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>Prosjekter</div>
+    <div class="sect-label">Økonomiavdeling</div>
+    <div class="recent" onclick="switchScene('dag',this)">
+      <svg class="r-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      <div><div class="r-title">Dagen i dag</div><div class="r-sub">Morgenbriefing · økonomisjef</div></div>
+    </div>
+    <div class="recent" onclick="switchScene('regnskap',this)">
+      <svg class="r-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <div><div class="r-title">Budsjett vs. regnskap</div><div class="r-sub">Tripletex · avviksanalyse Q2</div></div>
+    </div>
+    <div class="recent active" onclick="switchScene('dok',this)">
+      <svg class="r-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+      <div><div class="r-title">Årsrapportanalyse</div><div class="r-sub">Opplastet rapport · nøkkeltall</div></div>
+    </div>
+    <div class="conn-label">Tilkoblinger</div>
+    <div class="conn-item"><div class="conn-dot"></div><span class="conn-name">Tripletex</span></div>
+    <div class="conn-item"><div class="conn-dot"></div><span class="conn-name">Power BI</span></div>
+    <div class="conn-item"><div class="conn-dot"></div><span class="conn-name">Nettbank (API)</span></div>
+    <div class="conn-item"><div class="conn-dot"></div><span class="conn-name">Outlook Kalender</span></div>
+    <div class="sidebar-foot">
+      <div class="avatar">AK</div>
+      <div class="acct"><b>Anne Kristiansen</b>Økonomisjef · Team-plan</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="model">Claude Sonnet 4.6<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+      <div class="spacer"></div>
+      <span class="topbar-meta" id="topbar-meta">Tirsdag 24. juni · 07:55</span>
+      <div class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Data deles ikke til trening</div>
+    </div>
+
+    <!-- SCENE: DAG -->
+    <div class="scene" id="scene-dag">
+      <div class="scroll"><div class="thread">
+        <div class="turn-user"><div class="bubble">God morgen. Gi meg oversikt over dagen – hva haster, hva trenger min godkjenning og hva bør jeg vite før styremøtet torsdag?</div></div>
+        <div class="turn-claude">
+          <svg class="c-star" viewBox="0 0 24 24"><path fill="#D97757" d="M12 1.5l1.9 6.3 6.3-1.9-4.4 4.7 4.6 4.6-6.5-1.8L12 22.5l-1.9-6.6-6.5 1.8 4.6-4.6L3.8 6l6.3 1.9z"/></svg>
+          <div class="c-body">
+            <div class="tool-strip">
+              <div class="tool-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/></svg>Tripletex</div>
+              <div class="tool-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/></svg>Nettbank</div>
+              <div class="tool-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/></svg>Outlook</div>
+            </div>
+            <p class="lead">God morgen, Anne. Her er det som krever oppmerksomhet i dag.</p>
+            <div class="alert warn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <div><div class="alert-title">Månedsslutt i morgen – periodeavslutning ikke startet</div><div class="alert-body">Juni avsluttes 25. juni. Ingen bilag er ennå periodisert for måneden. Regnskapsteamet bør starte i dag for å rekke fristen.</div></div>
+            </div>
+            <div class="alert warn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <div><div class="alert-title">Utbetaling på 840 000 kr venter godkjenning</div><div class="alert-body">Leverandørbetaling til tre mottakere – over automatisk grense. Må godkjennes manuelt i nettbanken i dag.</div></div>
+            </div>
+            <div class="alert info">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div><div class="alert-title">Markedsbudsjettet: +18% avvik i juni</div><div class="alert-body">Markedsavdelingen har brukt 1,18 MNOK mot budsjettert 1,0 MNOK. Bør adresseres i styremøtet torsdag.</div></div>
+            </div>
+            <div class="section-h">Finansstatus</div>
+            <div class="metrics">
+              <div class="metric"><div class="m-label">Likviditet</div><div class="m-val">8,4M</div><div class="m-delta up">+1,2M vs plan</div></div>
+              <div class="metric"><div class="m-label">Forfalt AR</div><div class="m-val">620k</div><div class="m-delta down">34 dager snitt</div></div>
+              <div class="metric"><div class="m-label">Burn vs. budsjett</div><div class="m-val">−4%</div><div class="m-delta up">Under budsjett</div></div>
+              <div class="metric"><div class="m-label">YTD resultat</div><div class="m-val">+2,1M</div><div class="m-delta up">↑ 8% vs plan</div></div>
+            </div>
+            <div class="section-h">Møter i dag</div>
+            <div class="cal-item"><div class="cal-time">09:00</div><div class="cal-dot primary"></div><div><div class="cal-title">Revisjonsmøte – ekstern revisor</div><div class="cal-sub">PwC · 3 deltakere · 90 min</div><div class="cal-prep">→ Forbered Q2-tallene og noter avvikene</div></div></div>
+            <div class="cal-item"><div class="cal-time">13:30</div><div class="cal-dot secondary"></div><div><div class="cal-title">Økonomigjennomgang – ledergruppe</div><div class="cal-sub">6 deltakere · Møterom B2 · 60 min</div><div class="cal-prep">→ Presenter budsjettavvik per avdeling</div></div></div>
+            <div class="cal-item"><div class="cal-time">15:00</div><div class="cal-dot tertiary"></div><div><div class="cal-title">Forberedelse styremøte torsdag</div><div class="cal-sub">CFO + CEO · Teams · 45 min</div></div></div>
+            <div class="section-h">Haster</div>
+            <div class="task-item"><div class="task-cb"></div><div><div class="task-text">Godkjenn leverandørbetaling 840 000 kr i nettbanken</div><div class="task-meta"><span class="tag urgent">Haster</span>Betalingsfrist passerer i dag</div></div></div>
+            <div class="task-item"><div class="task-cb"></div><div><div class="task-text">Initier periodeavslutning juni i Tripletex</div><div class="task-meta"><span class="tag urgent">Haster</span>Månedsslutt i morgen</div></div></div>
+            <div class="task-item"><div class="task-cb"></div><div><div class="task-text">Lag styredokument med Q2-resultater og markedsavvik</div><div class="task-meta"><span class="tag today">Frist torsdag</span>Styremøte kl. 10:00</div></div></div>
+            <div class="chips">
+              <div class="chip">Lag Q2-oppsummering til styret</div>
+              <div class="chip">Vis budsjettavvik per avdeling</div>
+              <div class="chip">Analyser forfalt AR</div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+      <div class="composer-wrap"><div class="composer"><div class="ph">Hva vil du ta tak i først?</div><div class="row"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15V8a2 2 0 00-2-2h-3l-2-2H6a2 2 0 00-2 2v9"/><path d="M12 11v6M9 14h6"/></svg><div class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div></div></div><div class="disclaimer">Claude kan gjøre feil. Kontroller viktige opplysninger.</div></div>
+    </div>
+
+    <!-- SCENE: REGNSKAP -->
+    <div class="scene" id="scene-regnskap">
+      <div class="scroll"><div class="thread">
+        <div class="turn-user"><div class="bubble">Vis meg budsjett vs. regnskap for Q2 per avdeling. Hvem er mest over, og hva er de største enkeltpostene som avviker?</div></div>
+        <div class="turn-claude">
+          <svg class="c-star" viewBox="0 0 24 24"><path fill="#D97757" d="M12 1.5l1.9 6.3 6.3-1.9-4.4 4.7 4.6 4.6-6.5-1.8L12 22.5l-1.9-6.6-6.5 1.8 4.6-4.6L3.8 6l6.3 1.9z"/></svg>
+          <div class="c-body">
+            <div class="tool-call" style="display:inline-flex;margin-bottom:14px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/></svg><span class="tc-label">Henter fra</span>&nbsp;<span class="tc-value">Tripletex</span>&nbsp;<span class="tc-label">— Q2 budsjett og regnskap per avdeling</span></div>
+            <p class="lead">Her er avviksanalysen for Q2. To avdelinger peker seg ut.</p>
+            <table class="data-table">
+              <thead><tr><th>Avdeling</th><th>Budsjett</th><th>Regnskap</th><th>Avvik</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>Markedsføring</td><td>3 000 000</td><td>3 540 000</td><td><span class="badge red">+18%</span></td><td>Forklaring mangler</td></tr>
+                <tr><td>Salg</td><td>4 200 000</td><td>4 494 000</td><td><span class="badge med">+7%</span></td><td>Bonus Q2</td></tr>
+                <tr><td>Drift / IT</td><td>2 100 000</td><td>2 163 000</td><td><span class="badge med">+3%</span></td><td>Lisensøkning</td></tr>
+                <tr><td>HR</td><td>900 000</td><td>882 000</td><td><span class="badge high">−2%</span></td><td>Vakant stilling</td></tr>
+                <tr><td>Økonomi</td><td>700 000</td><td>693 000</td><td><span class="badge high">−1%</span></td><td>Innenfor</td></tr>
+              </tbody>
+            </table>
+            <table class="data-table">
+              <thead><tr><th>Avvikende post – Markedsføring</th><th>Budsjett</th><th>Faktisk</th><th>Avvik</th></tr></thead>
+              <tbody>
+                <tr><td>LinkedIn-annonsering</td><td>420 000</td><td>680 000</td><td><span class="badge red">+62%</span></td></tr>
+                <tr><td>Ekstern byrå</td><td>300 000</td><td>410 000</td><td><span class="badge red">+37%</span></td></tr>
+                <tr><td>Events og webinar</td><td>180 000</td><td>190 000</td><td><span class="badge med">+6%</span></td></tr>
+                <tr><td>Grafisk produksjon</td><td>100 000</td><td>98 000</td><td><span class="badge high">−2%</span></td></tr>
+              </tbody>
+            </table>
+            <div class="insight"><div class="insight-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>Vurdering</div><p>LinkedIn-overskridelsen skyldes primært oppskalering av «Effektivisering 2025»-kampanjen uten formell budsjettendring. Ekstern byrå-overskridelse er knyttet til en engasjementspakke godkjent av markedssjef, men uten økonomisjef-signatur over 200 000 kr. Bør avklares før styremøtet.</p></div>
+            <p>Vil du at jeg lager et disposisjonsnotat til styredokumentet som forklarer avvikene og foreslår tiltak?</p>
+          </div>
+        </div>
+      </div></div>
+      <div class="composer-wrap"><div class="composer"><div class="ph">Svar til Claude …</div><div class="row"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15V8a2 2 0 00-2-2h-3l-2-2H6a2 2 0 00-2 2v9"/><path d="M12 11v6M9 14h6"/></svg><div class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div></div></div><div class="disclaimer">Claude kan gjøre feil. Kontroller viktige opplysninger.</div></div>
+    </div>
+
+    <!-- SCENE: DOK -->
+    <div class="scene active" id="scene-dok">
+      <div class="scroll"><div class="thread">
+        <div class="turn-user">
+          <div class="bubble">
+            <div class="attach-row"><div class="attach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>Årsrapport_2024.pdf</div></div>
+            Analyser årsrapporten og gi meg de viktigste nøkkeltallene, trendene og eventuelle røde flagg jeg bør kjenne til før styremøtet.
+          </div>
+        </div>
+        <div class="turn-claude">
+          <svg class="c-star" viewBox="0 0 24 24"><path fill="#D97757" d="M12 1.5l1.9 6.3 6.3-1.9-4.4 4.7 4.6 4.6-6.5-1.8L12 22.5l-1.9-6.6-6.5 1.8 4.6-4.6L3.8 6l6.3 1.9z"/></svg>
+          <div class="c-body">
+            <p class="lead">Her er de viktigste funnene fra årsrapporten, sortert etter styreprioritet.</p>
+            <div class="metrics" style="grid-template-columns:repeat(3,1fr);">
+              <div class="metric"><div class="m-label">Driftsinntekter</div><div class="m-val">48,2M</div><div class="m-delta up">↑ 14% vs 2023</div></div>
+              <div class="metric"><div class="m-label">EBITDA-margin</div><div class="m-val">11,4%</div><div class="m-delta up">↑ 2,1pp</div></div>
+              <div class="metric"><div class="m-label">Egenkapitalandel</div><div class="m-val">38%</div><div class="m-delta down">↓ 4pp vs 2023</div></div>
+            </div>
+            <div class="sum-box">
+              <h4>Positiv utvikling</h4>
+              <p>Omsetningsvekst på 14% drives primært av to nye kundesegmenter lansert i H2 2023. Bruttomarginen økte med 1,8 pp til 41,2% – et tegn på bedre prisingsdisiplin og lavere innkjøpspriser.</p>
+            </div>
+            <div class="alert warn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <div><div class="alert-title">Rødt flagg: Egenkapitalandel faller</div><div class="alert-body">Fra 42% (2022) → 40% (2023) → 38% (2024). Trenden er konsistent nedadgående. Låneavtalen med DNB krever minimum 35% – marginen er redusert til 3pp. Bør adresseres eksplisitt i styrepresentasjonen.</div></div>
+            </div>
+            <div class="alert info">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div><div class="alert-title">Note 14: Betinget forpliktelse på 2,4 MNOK</div><div class="alert-body">Pågående tvist med tidligere leverandør. Sannsynlighet vurdert som «mulig» (ikke «sannsynlig»), men bør følges opp med juridisk avdeling.</div></div>
+            </div>
+            <div class="note"><b>Neste steg:</b> Vil du at jeg lager en executive summary på 1 side til styredokumentet, med de tre nøkkelpunktene og foreslåtte tiltak?</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="composer-wrap"><div class="composer"><div class="ph">Svar til Claude …</div><div class="row"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15V8a2 2 0 00-2-2h-3l-2-2H6a2 2 0 00-2 2v9"/><path d="M12 11v6M9 14h6"/></svg><div class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div></div></div><div class="disclaimer">Claude kan gjøre feil. Kontroller viktige opplysninger.</div></div>
+    </div>
+  </div>
+</div>
+<script>
+  const metas={dag:'Tirsdag 24. juni · 07:55',regnskap:'Tripletex · Q2 budsjett og regnskap',dok:'Årsrapport_2024.pdf vedlagt'};
+  function switchScene(id,el){document.querySelectorAll('.recent').forEach(r=>r.classList.remove('active'));el.classList.add('active');document.querySelectorAll('.scene').forEach(s=>s.classList.remove('active'));document.getElementById('scene-'+id).classList.add('active');document.getElementById('topbar-meta').textContent=metas[id];}
+  document.getElementById('topbar-meta').textContent=metas.dok;
+</script>
+</body>
+</html>

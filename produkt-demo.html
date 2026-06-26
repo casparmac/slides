@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude – Produktavdeling</title>
+<style>
+  :root{--bg:#FAF9F5;--sidebar:#F2F0E9;--sidebar-border:#E6E3D9;--ink:#262624;--ink-soft:#605F5A;--ink-faint:#8C8A82;--clay:#D97757;--clay-deep:#C15F3C;--line:#E8E5DC;--user-bg:#F0EEE6;--green:#3E7C5A;--green-bg:#EDF5F0;--amber:#B85C00;--amber-bg:#FFF4E6;--blue:#2563B0;--blue-bg:#EEF4FF;--purple:#6B35C9;--purple-bg:#F3EEFF;}
+  *{box-sizing:border-box;margin:0;padding:0;}html,body{height:100%;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.6;}
+  .app{display:flex;height:100vh;width:100%;overflow:hidden;}
+  .sidebar{width:268px;flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--sidebar-border);display:flex;flex-direction:column;padding:14px 12px;}
+  .brand{display:flex;align-items:center;gap:9px;padding:6px 8px 18px 8px;}.brand .star{width:22px;height:22px;}.brand .wordmark{font-size:20px;font-weight:600;letter-spacing:-0.01em;}
+  .newchat{display:flex;align-items:center;gap:10px;background:var(--clay);color:#fff;border:none;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:500;cursor:pointer;width:100%;margin-bottom:18px;}.newchat svg{width:16px;height:16px;}
+  .nav-item{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:8px;color:var(--ink-soft);font-size:14px;cursor:pointer;}.nav-item svg{width:16px;height:16px;opacity:.75;}.nav-item:hover{background:#EAE7DE;}
+  .sect-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);padding:18px 10px 6px 10px;}
+  .recent{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;border-radius:8px;font-size:13.5px;color:var(--ink-soft);cursor:pointer;transition:background .12s;}.recent .r-icon{width:15px;height:15px;flex-shrink:0;margin-top:2px;opacity:.55;}.recent .r-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;}.recent .r-sub{font-size:12px;color:var(--ink-faint);margin-top:1px;}
+  .recent.active{background:#E3DFD3;color:var(--ink);}.recent.active .r-title{font-weight:600;}.recent:not(.active):hover{background:#EAE7DE;}
+  .conn-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);padding:14px 10px 8px 10px;}
+  .conn-item{display:flex;align-items:center;gap:9px;padding:6px 10px;font-size:13px;color:var(--ink-soft);}.conn-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;}.conn-name{font-weight:500;color:var(--ink);}
+  .sidebar-foot{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid var(--sidebar-border);padding-top:14px;}
+  .avatar{width:28px;height:28px;border-radius:50%;background:#4A4946;color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .acct{font-size:13px;color:var(--ink-soft);line-height:1.3;}.acct b{display:block;color:var(--ink);font-weight:600;font-size:13px;}
+  .main{flex:1;display:flex;flex-direction:column;min-width:0;}
+  .topbar{height:56px;flex-shrink:0;display:flex;align-items:center;gap:8px;padding:0 22px;border-bottom:1px solid var(--line);}
+  .model{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;padding:6px 8px;border-radius:8px;cursor:pointer;}.model svg{width:13px;height:13px;opacity:.6;}
+  .topbar .spacer{flex:1;}.topbar-meta{font-size:13px;color:var(--ink-faint);}
+  .pill{font-size:12.5px;color:var(--ink-soft);border:1px solid var(--line);border-radius:20px;padding:5px 12px;display:flex;align-items:center;gap:6px;margin-left:12px;}.pill svg{width:13px;height:13px;}
+  .scene{display:none;flex:1;flex-direction:column;min-height:0;overflow:hidden;}.scene.active{display:flex;}
+  .scroll{flex:1;overflow-y:auto;}.thread{max-width:740px;margin:0 auto;padding:34px 24px 120px 24px;}
+  .turn-user{display:flex;justify-content:flex-end;margin-bottom:30px;}.bubble{background:var(--user-bg);border:1px solid var(--line);border-radius:16px;padding:15px 18px;max-width:90%;font-size:15px;}
+  .attach-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}.attach{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:13px;color:var(--ink-soft);}.attach svg{width:15px;height:15px;color:var(--clay);}
+  .turn-claude{display:flex;gap:16px;margin-bottom:32px;}.c-star{width:26px;height:26px;flex-shrink:0;margin-top:2px;}.c-body{flex:1;min-width:0;}.c-body p{margin-bottom:14px;color:var(--ink-soft);}.c-body p.lead{color:var(--ink);}
+  .tool-strip{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;}.tool-call{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-faint);border:1px solid var(--line);border-radius:8px;padding:5px 10px;background:#fff;}.tool-call svg{width:13px;height:13px;color:var(--clay);}
+  .section-h{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);margin:20px 0 10px;display:flex;align-items:center;gap:8px;}.section-h::after{content:'';flex:1;height:1px;background:var(--line);}
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px;}.metric{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;}.metric .m-label{font-size:11.5px;color:var(--ink-faint);font-weight:500;margin-bottom:3px;}.metric .m-val{font-size:22px;font-weight:700;color:var(--ink);line-height:1.1;}.metric .m-delta{font-size:12px;margin-top:3px;}
+  .up{color:var(--green);}.down{color:#C0392B;}
+  .alert{border-radius:10px;padding:12px 16px;margin-bottom:10px;display:flex;gap:11px;align-items:flex-start;}.alert svg{width:16px;height:16px;flex-shrink:0;margin-top:2px;}.alert.warn{background:var(--amber-bg);border:1px solid #FFD9A0;}.alert.warn svg{color:var(--amber);}.alert.info{background:var(--blue-bg);border:1px solid #C3D9FF;}.alert.info svg{color:var(--blue);}.alert.good{background:var(--green-bg);border:1px solid #B3DCC7;}.alert.good svg{color:var(--green);}.alert.crit{background:#FDEAEA;border:1px solid #F5BBBB;}.alert.crit svg{color:#C0392B;}.alert-title{font-weight:600;font-size:13.5px;color:var(--ink);}.alert-body{font-size:13px;color:var(--ink-soft);margin-top:2px;}
+  .cal-item{display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);}.cal-item:last-child{border-bottom:none;}.cal-time{font-size:12.5px;color:var(--ink-faint);font-weight:500;width:50px;flex-shrink:0;padding-top:2px;}.cal-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:5px;}.cal-dot.primary{background:var(--clay);}.cal-dot.secondary{background:#C3D9FF;}.cal-dot.tertiary{background:#B3DCC7;}.cal-title{font-size:14px;font-weight:600;color:var(--ink);}.cal-sub{font-size:12.5px;color:var(--ink-faint);margin-top:1px;}.cal-prep{font-size:12px;color:var(--clay-deep);margin-top:3px;font-weight:500;}
+  .task-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);}.task-item:last-child{border-bottom:none;}.task-cb{width:16px;height:16px;border:2px solid var(--line);border-radius:4px;flex-shrink:0;margin-top:2px;}.task-text{font-size:14px;color:var(--ink);}.task-meta{font-size:12px;color:var(--ink-faint);margin-top:1px;}
+  .tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;margin-right:4px;}.tag.urgent{background:var(--amber-bg);color:var(--amber);}.tag.today{background:var(--green-bg);color:var(--green);}.tag.review{background:var(--purple-bg);color:var(--purple);}
+  .data-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:18px;}.data-table th{text-align:left;padding:8px 12px;background:var(--sidebar);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);border-bottom:1px solid var(--line);}.data-table td{padding:9px 12px;border-bottom:1px solid var(--line);color:var(--ink-soft);}.data-table td:first-child{color:var(--ink);font-weight:500;}.data-table tr:last-child td{border-bottom:none;}
+  .badge{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:20px;}.badge.high{background:var(--green-bg);color:var(--green);}.badge.med{background:var(--amber-bg);color:var(--amber);}.badge.low{background:#F5F5F5;color:var(--ink-faint);}.badge.red{background:#FDEAEA;color:#C0392B;}
+  .insight{background:var(--blue-bg);border:1px solid #C3D9FF;border-radius:12px;padding:14px 18px;margin-bottom:14px;}.insight-title{font-size:13px;font-weight:700;color:var(--blue);margin-bottom:6px;display:flex;align-items:center;gap:6px;}.insight-title svg{width:14px;height:14px;}.insight p{font-size:13.5px;color:var(--ink-soft);margin:0;}
+  .prio-item{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:8px;background:#fff;display:flex;gap:12px;align-items:flex-start;}
+  .prio-rank{width:24px;height:24px;border-radius:50%;background:var(--clay);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+  .prio-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:2px;}
+  .prio-text{font-size:13px;color:var(--ink-soft);}
+  .note{background:#F4F1E9;border-left:3px solid var(--clay);border-radius:0 10px 10px 0;padding:13px 16px;margin-top:16px;font-size:13.5px;color:var(--ink-soft);}.note b{color:var(--ink);}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}.chip{font-size:13px;color:var(--clay-deep);border:1px solid #F0C4B0;border-radius:20px;padding:6px 14px;cursor:pointer;background:#fff;}.chip:hover{background:#FEF0EB;}
+  .composer-wrap{position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 70%,rgba(250,249,245,0));padding:14px 24px 22px;}.composer{max-width:740px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 18px rgba(60,55,45,.06);padding:14px 16px 10px;}.composer .ph{color:var(--ink-faint);font-size:15px;}.composer .row{display:flex;align-items:center;margin-top:12px;gap:14px;}.ico{width:18px;height:18px;color:var(--ink-faint);}.send{margin-left:auto;width:30px;height:30px;border-radius:9px;background:var(--clay);display:flex;align-items:center;justify-content:center;}.send svg{width:15px;height:15px;color:#fff;}.disclaimer{text-align:center;font-size:11.5px;color:var(--ink-faint);margin-top:9px;}
+  .back-link{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-faint);text-decoration:none;padding:5px 10px 8px;transition:color .12s;}.back-link:hover{color:var(--clay-deep);}.back-link svg{flex-shrink:0;}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a href="index.html" class="back-link"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>Alle roller</a>
+
+    <div class="brand"><svg class="star" viewBox="0 0 24 24"><path fill="#D97757" d="M12 1.5l1.9 6.3 6.3-1.9-4.4 4.7 4.6 4.6-6.5-1.8L12 22.5l-1.9-6.6-6.5 1.8 4.6-4.6L3.8 6l6.3 1.9z"/></svg><span class="wordmark">Claude</span></div>
+    <button class="newchat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Ny samtale</button>
+    <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>Søk i samtaler</div>
+    <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>Prosjekter</div>
+    <div class="sect-label">Produktavdeling</div>
+    <div class="recent" onclick="switchScene('dag',this)">
+      <svg class="r-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      <div><div class="r-title">Dagen i dag</div><div class="r-sub">Morgenbriefing · produktsjef</div></div>
+    </div>
+    <div class="recent" onclick="switchScene('jira',this)">
+      <svg class="r-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      <div><div class="r-title">Sprint og backlog</div><div class="r-sub">Jira · blokkere og fart</div></div>
+    </div>
+    <div class="recent active" onclick="switchScene('dok',this)">
+      <svg class="r-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+      <div><div class="r-title">Brukerundersøkelse</div><div class="r-sub">Innsiktsrapport · prioritering</div></div>
+    </div>
+    <div class="conn-label">Tilkoblinger</div>
+    <div class="conn-item"><div class="conn-dot"></div><span class="conn-name">Jira</span></div>
+    <div class="conn-item"><div class="conn-dot"></div><span class="conn-name">Amplitude (analytics)</span></div>
+    <div class="conn-item"><div class="conn-dot"></div><span class="conn-name">Slack</span></div>
+    <div class="conn-item"><div class="conn-dot"></div><span class="conn-name">Outlook Kalender</span></div>
+    <div class="sidebar-foot">
+      <div class="avatar">EH</div>
+      <div class="acct"><b>Eirik Hansen</b>Produktsjef · Team-plan</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="model">Claude Sonnet 4.6<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+      <div class="spacer"></div>
+      <span class="topbar-meta" id="topbar-meta">Tirsdag 24. juni · 08:30</span>
+      <div class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Data deles ikke til trening</div>
+    </div>
+
+    <!-- SCENE: DAG -->
+    <div class="scene" id="scene-dag">
+      <div class="scroll"><div class="thread">
+        <div class="turn-user"><div class="bubble">God morgen. Gi meg en oversikt – sprint-status, kritiske bugs og hva vi bør ta tak i før stand-up.</div></div>
+        <div class="turn-claude">
+          <svg class="c-star" viewBox="0 0 24 24"><path fill="#D97757" d="M12 1.5l1.9 6.3 6.3-1.9-4.4 4.7 4.6 4.6-6.5-1.8L12 22.5l-1.9-6.6-6.5 1.8 4.6-4.6L3.8 6l6.3 1.9z"/></svg>
+          <div class="c-body">
+            <div class="tool-strip">
+              <div class="tool-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/></svg>Jira</div>
+              <div class="tool-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/></svg>Amplitude</div>
+              <div class="tool-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/></svg>Slack</div>
+            </div>
+            <p class="lead">God morgen, Eirik. Sprint 24 slutter fredag – og du har tre ting som trenger avklaring nå.</p>
+            <div class="alert crit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div><div class="alert-title">Kritisk bug i prod: betalingsflyt feiler for 3% av brukere</div><div class="alert-body">Rapportert i går kl. 19:41 av 4 kunder. Buggen treffer iOS 17 + Safari-kombinasjonen. Anna (backend) kjenner til den – fikser ikke ferdig før onsdag. Kunder venter svar.</div></div>
+            </div>
+            <div class="alert warn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <div><div class="alert-title">Sprint 24: 6 av 18 stories ikke startet – 4 dager igjen</div><div class="alert-body">Thomas blokkert av manglende design-leveranse (Figma). Sara har 3 stories i parallell og risikerer ikke å fullføre. Bør tas i stand-up i dag.</div></div>
+            </div>
+            <div class="alert info">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div><div class="alert-title">NPS falt 11 poeng etter siste release</div><div class="alert-body">Fra +42 til +31. Amplitude viser tydelig dropp i onboarding completion (68% → 54%). Sammenfaller med redesignet navigasjon i v2.4.</div></div>
+            </div>
+            <div class="section-h">Sprint 24 – status</div>
+            <div class="metrics">
+              <div class="metric"><div class="m-label">Velocity</div><div class="m-val">34 sp</div><div class="m-delta down">↓ 8sp vs snitt</div></div>
+              <div class="metric"><div class="m-label">Done</div><div class="m-val">12/18</div><div class="m-delta">4 dager igjen</div></div>
+              <div class="metric"><div class="m-label">Kritiske bugs</div><div class="m-val">3</div><div class="m-delta down">1 ny i natt</div></div>
+              <div class="metric"><div class="m-label">NPS</div><div class="m-val">+31</div><div class="m-delta down">↓ 11p etter v2.4</div></div>
+            </div>
+            <div class="section-h">Møter i dag</div>
+            <div class="cal-item"><div class="cal-time">09:15</div><div class="cal-dot primary"></div><div><div class="cal-title">Daily stand-up – produktteam</div><div class="cal-sub">8 deltakere · Slack Huddle · 15 min</div><div class="cal-prep">→ Fokus: bug i prod, Thomas-blokkering, sprint-risiko</div></div></div>
+            <div class="cal-item"><div class="cal-time">11:00</div><div class="cal-dot secondary"></div><div><div class="cal-title">Stakeholder-oppdatering – CEO + Salg</div><div class="cal-sub">Roadmap Q3 · Teams · 45 min</div><div class="cal-prep">→ Forbered NPS-nedgang og plan for bedring</div></div></div>
+            <div class="cal-item"><div class="cal-time">14:30</div><div class="cal-dot tertiary"></div><div><div class="cal-title">Design-review – ny onboarding-flyt</div><div class="cal-sub">Respons på NPS-fall · 60 min</div></div></div>
+            <div class="section-h">Haster</div>
+            <div class="task-item"><div class="task-cb"></div><div><div class="task-text">Kommuniser status til berørte kunder om betalings-bug</div><div class="task-meta"><span class="tag urgent">Haster</span>4 kunder venter svar siden i går kl. 19</div></div></div>
+            <div class="task-item"><div class="task-cb"></div><div><div class="task-text">Avklar Thomas-blokkering med design-teamet</div><div class="task-meta"><span class="tag urgent">Haster</span>Figma-leveranse forsinket · 2 stories blokkert</div></div></div>
+            <div class="task-item"><div class="task-cb"></div><div><div class="task-text">Lag plan for NPS-bedring til stakeholder-møtet kl. 11</div><div class="task-meta"><span class="tag today">11:00</span>Onboarding completion falt 14pp etter v2.4</div></div></div>
+            <div class="chips">
+              <div class="chip">Skriv kundevarsling om bug</div>
+              <div class="chip">Forbered stand-up agenda</div>
+              <div class="chip">Analyser NPS-fallet</div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+      <div class="composer-wrap"><div class="composer"><div class="ph">Hva vil du ta tak i først?</div><div class="row"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15V8a2 2 0 00-2-2h-3l-2-2H6a2 2 0 00-2 2v9"/><path d="M12 11v6M9 14h6"/></svg><div class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div></div></div><div class="disclaimer">Claude kan gjøre feil. Kontroller viktige opplysninger.</div></div>
+    </div>
+
+    <!-- SCENE: JIRA -->
+    <div class="scene" id="scene-jira">
+      <div class="scroll"><div class="thread">
+        <div class="turn-user"><div class="bubble">Hva blokkerer teamet i sprinten nå, og hvilke features har vi med lavest bruksrate i Amplitude de siste 30 dagene?</div></div>
+        <div class="turn-claude">
+          <svg class="c-star" viewBox="0 0 24 24"><path fill="#D97757" d="M12 1.5l1.9 6.3 6.3-1.9-4.4 4.7 4.6 4.6-6.5-1.8L12 22.5l-1.9-6.6-6.5 1.8 4.6-4.6L3.8 6l6.3 1.9z"/></svg>
+          <div class="c-body">
+            <div class="tool-strip">
+              <div class="tool-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/></svg>Jira</div>
+              <div class="tool-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/></svg>Amplitude</div>
+            </div>
+            <p class="lead">3 blokkere i Jira og 3 features under 10% bruksrate i Amplitude.</p>
+            <table class="data-table">
+              <thead><tr><th>Story</th><th>Ansvarlig</th><th>Blokkering</th><th>Dager blokkert</th></tr></thead>
+              <tbody>
+                <tr><td>PRD-441: Notifikasjonsinnstillinger</td><td>Thomas B.</td><td>Figma-skisser mangler</td><td><span class="badge red">4 dager</span></td></tr>
+                <tr><td>PRD-438: API-rate limiting</td><td>Sara K.</td><td>Avhenger av PRD-441</td><td><span class="badge med">2 dager</span></td></tr>
+                <tr><td>PRD-449: Eksport til CSV</td><td>Lars H.</td><td>QA-ressurs opptatt</td><td><span class="badge med">1 dag</span></td></tr>
+              </tbody>
+            </table>
+            <table class="data-table">
+              <thead><tr><th>Feature</th><th>Tilgjengelig siden</th><th>Bruksrate</th><th>Vurdering</th></tr></thead>
+              <tbody>
+                <tr><td>Avansert filtrering</td><td>v2.1 (feb)</td><td><span class="badge red">4%</span></td><td>Skjult i UI – funnet av få</td></tr>
+                <tr><td>Team-dashboard</td><td>v2.2 (apr)</td><td><span class="badge red">7%</span></td><td>Kun enterprise-brukere</td></tr>
+                <tr><td>CSV-eksport</td><td>v2.3 (mai)</td><td><span class="badge med">9%</span></td><td>Under PRD-449-arbeid</td></tr>
+                <tr><td>Notifikasjoner</td><td>v2.0 (jan)</td><td><span class="badge high">61%</span></td><td>Høy bruk – utvidelse planlagt</td></tr>
+              </tbody>
+            </table>
+            <div class="insight"><div class="insight-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>Mønster</div><p>«Avansert filtrering» (4%) er plassert bak tre klikk i innstillingsmenyen. Amplitude viser at brukere som finner den, returnerer til den i 78% av påfølgende sesjoner – sterkt signal om at discoverability er problemet, ikke verdien. Enkel placement-endring kan gi stor effekt.</p></div>
+            <p>Vil du at jeg lager en handlingsplan for å løse Figma-blokkeringen og en discoverability-forbedring for avansert filtrering?</p>
+          </div>
+        </div>
+      </div></div>
+      <div class="composer-wrap"><div class="composer"><div class="ph">Svar til Claude …</div><div class="row"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15V8a2 2 0 00-2-2h-3l-2-2H6a2 2 0 00-2 2v9"/><path d="M12 11v6M9 14h6"/></svg><div class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div></div></div><div class="disclaimer">Claude kan gjøre feil. Kontroller viktige opplysninger.</div></div>
+    </div>
+
+    <!-- SCENE: DOK -->
+    <div class="scene active" id="scene-dok">
+      <div class="scroll"><div class="thread">
+        <div class="turn-user">
+          <div class="bubble">
+            <div class="attach-row">
+              <div class="attach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>Brukerundersøkelse_Q2_2025.pdf</div>
+            </div>
+            Analyser brukerundersøkelsen og gi meg de viktigste innsiktene, hva brukerne savner mest og forslag til hvilke features vi bør prioritere i roadmapen basert på dette.
+          </div>
+        </div>
+        <div class="turn-claude">
+          <svg class="c-star" viewBox="0 0 24 24"><path fill="#D97757" d="M12 1.5l1.9 6.3 6.3-1.9-4.4 4.7 4.6 4.6-6.5-1.8L12 22.5l-1.9-6.6-6.5 1.8 4.6-4.6L3.8 6l6.3 1.9z"/></svg>
+          <div class="c-body">
+            <p class="lead">Undersøkelsen (312 respondenter) peker tydelig i én retning: brukerne vil ha bedre oversikt og raskere flyt – ikke nye features.</p>
+            <div class="metrics" style="grid-template-columns:repeat(3,1fr);">
+              <div class="metric"><div class="m-label">Respondenter</div><div class="m-val">312</div><div class="m-delta">62% svarprosent</div></div>
+              <div class="metric"><div class="m-label">Tilfredsstilt?</div><div class="m-val">71%</div><div class="m-delta down">↓ 6pp vs Q1</div></div>
+              <div class="metric"><div class="m-label">Ville anbefalt</div><div class="m-val">58%</div><div class="m-delta down">↓ 9pp vs Q1</div></div>
+            </div>
+            <p class="lead">Topp 3 prioriteringer fra roadmap-forslag:</p>
+            <div class="prio-item"><div class="prio-rank">1</div><div><div class="prio-title">Raskere onboarding – enkelt oppsett på under 5 min</div><div class="prio-text">Nevnt av 61% som viktigste forbedring. «Det tar for lang tid å komme i gang» er den hyppigste setningen i fritekst. Direkte kobling til NPS-fallet etter v2.4-redesignen.</div></div></div>
+            <div class="prio-item"><div class="prio-rank">2</div><div><div class="prio-title">Mobilapp (iOS/Android) – full funksjonalitet</div><div class="prio-text">47% bruker produktet på mobil ukentlig, men 83% av disse opplever det «tungvint». Mange nevner konkurrenten NovaTool som referanse på mobilopplevelse.</div></div></div>
+            <div class="prio-item"><div class="prio-rank">3</div><div><div class="prio-title">Integrasjoner – Slack, Teams og e-post</div><div class="prio-text">39% vil ha varsler direkte i sine eksisterende verktøy. Brukes i dag som argument mot adoptering internt («enda et system å sjekke»).</div></div></div>
+            <div class="alert info">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div><div class="alert-title">Hva brukerne IKKE vil ha</div><div class="alert-body">«Avanserte analysefunksjoner» rangeres lavest av alt. Bare 8% nevner dette som prioritet. Vi bør avlaste roadmapen for kompleksitet og fokusere på kjerneflyt.</div></div>
+            </div>
+            <div class="note"><b>Anbefaling:</b> Onboarding-fix bør inn i neste sprint som en P0. Det adresserer NPS-fallet, er knyttet til faktiske tall (completion 54%) og er bekreftet av brukerundersøkelsen. Vil du at jeg lager et feature brief på én side?</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="composer-wrap"><div class="composer"><div class="ph">Svar til Claude …</div><div class="row"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15V8a2 2 0 00-2-2h-3l-2-2H6a2 2 0 00-2 2v9"/><path d="M12 11v6M9 14h6"/></svg><div class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div></div></div><div class="disclaimer">Claude kan gjøre feil. Kontroller viktige opplysninger.</div></div>
+    </div>
+  </div>
+</div>
+<script>
+  const metas={dag:'Tirsdag 24. juni · 08:30',jira:'Jira · Amplitude tilkoblet',dok:'Brukerundersøkelse Q2 vedlagt'};
+  function switchScene(id,el){document.querySelectorAll('.recent').forEach(r=>r.classList.remove('active'));el.classList.add('active');document.querySelectorAll('.scene').forEach(s=>s.classList.remove('active'));document.getElementById('scene-'+id).classList.add('active');document.getElementById('topbar-meta').textContent=metas[id];}
+  document.getElementById('topbar-meta').textContent=metas.dok;
+</script>
+</body>
+</html>

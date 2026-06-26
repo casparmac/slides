@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude – Kundeservice</title>
+<style>
+  :root{--bg:#FAF9F5;--sidebar:#F2F0E9;--sidebar-border:#E6E3D9;--ink:#262624;--ink-soft:#605F5A;--ink-faint:#8C8A82;--clay:#D97757;--clay-deep:#C15F3C;--line:#E8E5DC;--user-bg:#F0EEE6;--green:#3E7C5A;--green-bg:#EDF5F0;--amber:#B85C00;--amber-bg:#FFF4E6;--blue:#2563B0;--blue-bg:#EEF4FF;--purple:#6B35C9;--purple-bg:#F3EEFF;--red:#C0392B;--red-bg:#FDEAEA;}
+  *{box-sizing:border-box;margin:0;padding:0;}html,body{height:100%;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.6;}
+  .app{display:flex;height:100vh;width:100%;overflow:hidden;}
+  .sidebar{width:268px;flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--sidebar-border);display:flex;flex-direction:column;padding:14px 12px;}
+  .brand{display:flex;align-items:center;gap:9px;padding:6px 8px 18px 8px;}.brand .wordmark{font-size:20px;font-weight:600;}
+  .newchat{display:flex;align-items:center;gap:10px;background:var(--clay);color:#fff;border:none;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:500;cursor:pointer;width:100%;margin-bottom:18px;}
+  .nav-item{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:8px;color:var(--ink-soft);font-size:14px;cursor:pointer;}.nav-item:hover{background:#EAE7DE;}
+  .sect-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);padding:18px 10px 6px 10px;}
+  .recent{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;border-radius:8px;font-size:13.5px;color:var(--ink-soft);cursor:pointer;transition:background .12s;}
+  .recent .r-icon{width:15px;height:15px;flex-shrink:0;margin-top:2px;opacity:.55;}.recent .r-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.recent .r-sub{font-size:12px;color:var(--ink-faint);margin-top:1px;}
+  .recent.active{background:#E3DFD3;color:var(--ink);}.recent.active .r-title{font-weight:600;}.recent:not(.active):hover{background:#EAE7DE;}
+  .conn-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);padding:14px 10px 8px 10px;}
+  .conn-item{display:flex;align-items:center;gap:9px;padding:6px 10px;font-size:13px;color:var(--ink-soft);}.conn-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;}.conn-name{font-weight:500;color:var(--ink);}
+  .sidebar-foot{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid var(--sidebar-border);padding-top:14px;}
+  .avatar{width:28px;height:28px;border-radius:50%;background:#4A4946;color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .acct{font-size:13px;color:var(--ink-soft);line-height:1.3;}.acct b{display:block;color:var(--ink);font-weight:600;font-size:13px;}
+  .main{flex:1;display:flex;flex-direction:column;min-width:0;}
+  .topbar{height:56px;flex-shrink:0;display:flex;align-items:center;gap:8px;padding:0 22px;border-bottom:1px solid var(--line);}
+  .model{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;padding:6px 8px;border-radius:8px;cursor:pointer;}.model svg{width:13px;height:13px;opacity:.6;}
+  .topbar .spacer{flex:1;}.topbar-meta{font-size:13px;color:var(--ink-faint);}
+  .pill{font-size:12.5px;color:var(--ink-soft);border:1px solid var(--line);border-radius:20px;padding:5px 12px;display:flex;align-items:center;gap:6px;margin-left:12px;}
+  .scene{display:none;flex:1;flex-direction:column;min-height:0;overflow:hidden;}.scene.active{display:flex;}
+  .scroll{flex:1;overflow-y:auto;}.thread{max-width:740px;margin:0 auto;padding:34px 24px 120px 24px;}
+  .turn-user{display:flex;justify-content:flex-end;margin-bottom:30px;}.bubble{background:var(--user-bg);border:1px solid var(--line);border-radius:16px;padding:15px 18px;max-width:90%;font-size:15px;}
+  .attach-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}.attach{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:13px;color:var(--ink-soft);}.attach svg{width:15px;height:15px;color:var(--clay);}
+  .turn-claude{display:flex;gap:16px;margin-bottom:32px;}.c-star{width:26px;height:26px;flex-shrink:0;margin-top:2px;}.c-body{flex:1;min-width:0;}.c-body p{margin-bottom:14px;color:var(--ink-soft);}.c-body p.lead{color:var(--ink);}
+  .tool-strip{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;}.tool-call{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-faint);border:1px solid var(--line);border-radius:8px;padding:5px 10px;background:#fff;}
+  .section-h{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);margin:20px 0 10px;display:flex;align-items:center;gap:8px;}.section-h::after{content:'';flex:1;height:1px;background:var(--line);}
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px;}.metric{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;}.metric .m-label{font-size:11.5px;color:var(--ink-faint);font-weight:500;margin-bottom:3px;}.metric .m-val{font-size:22px;font-weight:700;color:var(--ink);line-height:1.1;}.metric .m-delta{font-size:12px;margin-top:3px;}
+  .up{color:var(--green);}.down{color:var(--red);}
+  .alert{border-radius:10px;padding:12px 16px;margin-bottom:10px;display:flex;gap:11px;align-items:flex-start;}.alert svg{width:16px;height:16px;flex-shrink:0;margin-top:2px;}.alert.warn{background:var(--amber-bg);border:1px solid #FFD9A0;}.alert.warn svg{color:var(--amber);}.alert.crit{background:var(--red-bg);border:1px solid #F5C6C6;}.alert.crit svg{color:var(--red);}.alert.good{background:var(--green-bg);border:1px solid #B3DCC7;}.alert.good svg{color:var(--green);}.alert-title{font-weight:600;font-size:13.5px;color:var(--ink);}.alert-body{font-size:13px;color:var(--ink-soft);margin-top:2px;}
+  .data-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:18px;}.data-table th{text-align:left;padding:8px 12px;background:var(--sidebar);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);border-bottom:1px solid var(--line);}.data-table td{padding:9px 12px;border-bottom:1px solid var(--line);color:var(--ink-soft);}.data-table td:first-child{color:var(--ink);font-weight:500;}.data-table tr:last-child td{border-bottom:none;}
+  .badge{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:20px;}.badge.high{background:var(--green-bg);color:var(--green);}.badge.med{background:var(--amber-bg);color:var(--amber);}.badge.low{background:#F5F5F5;color:var(--ink-faint);}.badge.red{background:var(--red-bg);color:var(--red);}
+  .task-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);}.task-item:last-child{border-bottom:none;}.task-cb{width:16px;height:16px;border:2px solid var(--line);border-radius:4px;flex-shrink:0;margin-top:2px;}.task-text{font-size:14px;color:var(--ink);}.task-meta{font-size:12px;color:var(--ink-faint);margin-top:1px;}
+  .tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;margin-right:4px;}.tag.urgent{background:var(--amber-bg);color:var(--amber);}.tag.crit{background:var(--red-bg);color:var(--red);}.tag.today{background:var(--green-bg);color:var(--green);}
+  .insight{background:var(--blue-bg);border:1px solid #C3D9FF;border-radius:12px;padding:14px 18px;margin-bottom:14px;}.insight-title{font-size:13px;font-weight:700;color:var(--blue);margin-bottom:6px;}.insight p{font-size:13.5px;color:var(--ink-soft);margin:0;}
+  .email-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin-bottom:14px;}
+  .email-meta{font-size:12.5px;color:var(--ink-faint);margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line);}
+  .email-meta b{color:var(--ink);}
+  .email-body{font-size:14px;color:var(--ink-soft);line-height:1.8;}
+  .note{background:#F4F1E9;border-left:3px solid var(--clay);border-radius:0 10px 10px 0;padding:13px 16px;margin-top:16px;font-size:13.5px;color:var(--ink-soft);}.note b{color:var(--ink);}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}.chip{font-size:13px;color:var(--clay-deep);border:1px solid #F0C4B0;border-radius:20px;padding:6px 14px;cursor:pointer;background:#fff;}
+  .composer-wrap{position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 70%,rgba(250,249,245,0));padding:14px 24px 22px;}.composer{max-width:740px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 18px rgba(60,55,45,.06);padding:14px 16px 10px;}.composer .ph{color:var(--ink-faint);font-size:15px;}.composer .row{display:flex;align-items:center;margin-top:12px;gap:14px;}.ico{width:18px;height:18px;color:var(--ink-faint);}.send{margin-left:auto;width:30px;height:30px;border-radius:9px;background:var(--clay);display:flex;align-items:center;justify-content:center;}.send svg{width:15px;height:15px;color:#fff;}.disclaimer{text-align:center;font-size:11.5px;color:var(--ink-faint);margin-top:9px;}
+  .back-link{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-faint);text-decoration:none;padding:5px 10px 8px;transition:color .12s;}.back-link:hover{color:var(--clay-deep);}.back-link svg{flex-shrink:0;}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a href="index.html" class="back-link"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>Alle roller</a>
+
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24"><path fill="#D97757" d="M12 1.5l1.9 6.3 6.3-1.9-4.4 4.7 4.6 4.6-6.5-1.8L12 22.5l-1.9-6.6-6.5 1.8 4.6-4.6L3.8 6l6.3 1.9z"/></svg><span class="wordmark">Claude</span></div>
+    <button class="newchat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Ny samtale</button>
+    <div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>Søk i samtaler</div>
+    <div class="sect-label">Kundeservice</div>
+    <div class="recent" onclick="switchScene('dag',this)">
+      <svg class="r-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      <div><div class="r-title">Dagen i dag</div><div class="r-sub">Kø-status · SLA · eskaleringer</div></div>
+    </div>
+    <div class="recent" onclick="switchScene('zendesk',this)">
+      <svg class="r-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <div><div class="r-title">Ticket-analyse</div><div class="r-sub">Zendesk · trender · årsaker</div></div>
+    </div>
+    <div class="recent active" onclick="switchScene('dok',this)">
+      <svg class="r-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+      <div><div class="r-title">Svarmal fra produktdok</div><div class="r-sub">Brukerhåndbok · auto-svar</div></div>
+    </div>
+    <div class="conn-label">Tilkoblinger</div>
+    <div class="conn-item"><div class="conn-dot"></div><span class="conn-name">Zendesk</span></div>
+    <div class="conn-item"><div class="conn-dot"></div><span class="conn-name">Salesforce CRM</span></div>
+    <div class="conn-item"><div class="conn-dot"></div><span class="conn-name">Outlook</span></div>
+    <div class="sidebar-foot">
+      <div class="avatar">LN</div>
+      <div class="acct"><b>Linda Nordahl</b>Kundeservicesjef · Team-plan</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="model">Claude Sonnet 4.6<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+      <div class="spacer"></div>
+      <span class="topbar-meta" id="topbar-meta">Tirsdag 24. juni · 08:00</span>
+      <div class="pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Data deles ikke til trening</div>
+    </div>
+
+    <!-- DAG -->
+    <div class="scene" id="scene-dag">
+      <div class="scroll"><div class="thread">
+        <div class="turn-user"><div class="bubble">Hva er status på ticketkøen og hva trenger hjelp fra meg i dag?</div></div>
+        <div class="turn-claude">
+          <svg class="c-star" viewBox="0 0 24 24"><path fill="#D97757" d="M12 1.5l1.9 6.3 6.3-1.9-4.4 4.7 4.6 4.6-6.5-1.8L12 22.5l-1.9-6.6-6.5 1.8 4.6-4.6L3.8 6l6.3 1.9z"/></svg>
+          <div class="c-body">
+            <div class="tool-strip">
+              <div class="tool-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/></svg>Zendesk</div>
+              <div class="tool-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/></svg>Salesforce</div>
+            </div>
+            <p class="lead">Køen er over normalt – 3 saker er eskalert og én stor kunde er i fare.</p>
+            <div class="alert crit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div><div class="alert-title">Eskalering: Nortec Solutions – 3 ubesvarte henvendelser (P1-kunde)</div><div class="alert-body">Kontaktperson Dag Kristiansen har sendt tre e-poster siden fredag. Ingen respons. Nortec er en 980k-kontrakt og fornyelsesdato er 15. august. Salgssjef Jonas Rød er varslet – men saken trenger din oppfølging i dag.</div></div>
+            </div>
+            <div class="alert warn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <div><div class="alert-title">SLA-brudd i mai: 14% av saker løst over tid</div><div class="alert-body">Mål er maks 5%. Mest oversittende kategori: «integrasjonsproblemer» (gjennomsnitt 31 timer vs. SLA på 8 timer). Trenger gjennomgang med teknisk support-team.</div></div>
+            </div>
+            <div class="alert good">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              <div><div class="alert-title">CSAT siste uke: 4,6 / 5,0 – over mål</div><div class="alert-body">Spesielt Mari Solberg og Kristoffer Dale scorer høyt. 31 av 34 lukkede saker fikk 5-stjernes vurdering.</div></div>
+            </div>
+            <div class="section-h">Køstatus akkurat nå</div>
+            <div class="metrics">
+              <div class="metric"><div class="m-label">Åpne tickets</div><div class="m-val">68</div><div class="m-delta down">↑ 22 vs. snitt</div></div>
+              <div class="metric"><div class="m-label">Eskalert</div><div class="m-val">3</div><div class="m-delta down">1 P1-kunde</div></div>
+              <div class="metric"><div class="m-label">Venter over 24t</div><div class="m-val">11</div><div class="m-delta down">SLA-risiko</div></div>
+              <div class="metric"><div class="m-label">CSAT uke 25</div><div class="m-val">4,6</div><div class="m-delta up">Mål: 4,3</div></div>
+            </div>
+            <div class="section-h">Haster i dag</div>
+            <div class="task-item"><div class="task-cb"></div><div><div class="task-text">Ring Dag Kristiansen (Nortec) – 3 ubesvarte siden fredag</div><div class="task-meta"><span class="tag crit">P1-kunde</span>980k-kontrakt · fornyelse 15. aug</div></div></div>
+            <div class="task-item"><div class="task-cb"></div><div><div class="task-text">Gjennomgå de 11 sakene som har ventet over 24 timer</div><div class="task-meta"><span class="tag urgent">SLA-risiko</span></div></div></div>
+            <div class="task-item"><div class="task-cb"></div><div><div class="task-text">Planlegg SLA-gjennomgang med teknisk support – integrasjonssaker</div><div class="task-meta"><span class="tag today">Denne uka</span>14% SLA-brudd i mai</div></div></div>
+            <div class="chips">
+              <div class="chip">Skriv unnskyldning til Nortec</div>
+              <div class="chip">Vis de 11 eldste sakene</div>
+              <div class="chip">Analyser SLA-brudd</div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+      <div class="composer-wrap"><div class="composer"><div class="ph">Hva vil du ta tak i?</div><div class="row"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg><div class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div></div></div><div class="disclaimer">Claude kan gjøre feil. Kontroller viktige opplysninger.</div></div>
+    </div>
+
+    <!-- ZENDESK -->
+    <div class="scene" id="scene-zendesk">
+      <div class="scroll"><div class="thread">
+        <div class="turn-user"><div class="bubble">Hva er de vanligste grunnene til at kunder kontakter oss, og er det noe vi kan løse strukturelt for å redusere volumet?</div></div>
+        <div class="turn-claude">
+          <svg class="c-star" viewBox="0 0 24 24"><path fill="#D97757" d="M12 1.5l1.9 6.3 6.3-1.9-4.4 4.7 4.6 4.6-6.5-1.8L12 22.5l-1.9-6.6-6.5 1.8 4.6-4.6L3.8 6l6.3 1.9z"/></svg>
+          <div class="c-body">
+            <div class="tool-strip">
+              <div class="tool-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/></svg>Zendesk – siste 90 dager</div>
+            </div>
+            <p class="lead">3 kategorier står for 61% av alle tickets. Alle tre kan reduseres med enkle tiltak.</p>
+            <table class="data-table">
+              <thead><tr><th>Kategori</th><th>Andel</th><th>Snitt løsn.tid</th><th>SLA-brudd</th><th>Kan selvbetjenes</th></tr></thead>
+              <tbody>
+                <tr><td>Innloggingsproblemer / passord</td><td>24%</td><td>1,8t</td><td>2%</td><td><span class="badge high">Ja – FAQ</span></td></tr>
+                <tr><td>Integrasjonsfeil (API)</td><td>21%</td><td>31t</td><td>38%</td><td><span class="badge red">Nei – teknisk</span></td></tr>
+                <tr><td>Fakturaforespørsler</td><td>16%</td><td>3,2t</td><td>8%</td><td><span class="badge high">Ja – selvbetjening</span></td></tr>
+                <tr><td>Funksjonsspørsmål</td><td>19%</td><td>2,1t</td><td>4%</td><td><span class="badge med">Delvis – dok</span></td></tr>
+                <tr><td>Annet</td><td>20%</td><td>6,4t</td><td>11%</td><td>–</td></tr>
+              </tbody>
+            </table>
+            <div class="insight">
+              <div class="insight-title">Tre tiltak som kan kutte volumet med ~30%</div>
+              <p><b>1. Passord/innlogging (24%):</b> Implementer selvbetjent passordrestart i kundeportalen. Estimat: 3 ukers utvikling, eliminerer ~80% av disse sakene. <b>2. Faktura (16%):</b> Gjør fakturaer tilgjengelige i kundeportalen. IT kan implementere på en sprint. <b>3. Integrasjonsfeil (21%):</b> Lag et status-dashboard og feilkoder med løsningssteg. Fjerner ikke årsaken, men halverer support-tid per sak.</p>
+            </div>
+            <p>Vil du at jeg lager en kravspesifikasjon til IT for disse tiltakene, med estimert tidsbruk og ROI?</p>
+          </div>
+        </div>
+      </div></div>
+      <div class="composer-wrap"><div class="composer"><div class="ph">Svar til Claude …</div><div class="row"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg><div class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div></div></div><div class="disclaimer">Claude kan gjøre feil. Kontroller viktige opplysninger.</div></div>
+    </div>
+
+    <!-- DOK -->
+    <div class="scene active" id="scene-dok">
+      <div class="scroll"><div class="thread">
+        <div class="turn-user"><div class="bubble">
+          <div class="attach-row"><div class="attach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>Produkthåndbok_v3.2.pdf</div></div>
+          Vi får mange spørsmål om API-integrasjon. Les håndboken og lag et svarmal vi kan bruke direkte i Zendesk – med stegvis feilsøking.
+        </div></div>
+        <div class="turn-claude">
+          <svg class="c-star" viewBox="0 0 24 24"><path fill="#D97757" d="M12 1.5l1.9 6.3 6.3-1.9-4.4 4.7 4.6 4.6-6.5-1.8L12 22.5l-1.9-6.6-6.5 1.8 4.6-4.6L3.8 6l6.3 1.9z"/></svg>
+          <div class="c-body">
+            <p class="lead">Her er et ferdig Zendesk-svarmal basert på håndbokens feilsøkingskapittel (avsnitt 7.3–7.6). Klar til å kopiere inn.</p>
+            <div class="email-box">
+              <div class="email-meta"><b>Til:</b> {{Kundens navn}} &nbsp;·&nbsp; <b>Sak:</b> {{Ticket-ID}} &nbsp;·&nbsp; <b>Emne:</b> API-integrasjonsproblem – feilsøkingsveiledning</div>
+              <div class="email-body">
+                Hei {{Fornavn}},<br><br>
+                Takk for at du tok kontakt. Her er en stegvis sjekkliste for de vanligste API-integrasjonsproblemene:<br><br>
+                <b>Steg 1 – Verifiser API-nøkkel</b><br>
+                Gå til Innstillinger → API-tilgang og bekreft at nøkkelen ikke er utløpt. Nøkler utløper etter 90 dager som standard.<br><br>
+                <b>Steg 2 – Sjekk HTTP-responskode</b><br>
+                • 401: Ugyldig eller manglende API-nøkkel<br>
+                • 403: Manglende tillatelser – kontakt din administrator<br>
+                • 429: For mange forespørsler – reduser til maks 100 req/min<br>
+                • 5xx: Midlertidig feil på vår side – prøv igjen om 5 minutter<br><br>
+                <b>Steg 3 – Sjekk vår driftstatus</b><br>
+                Besøk status.dittprodukt.no for sanntidsstatus på alle endepunkter.<br><br>
+                Løste ikke dette problemet? Svar på denne e-posten med (1) feilkode, (2) tidspunkt for feilen og (3) endepunktet du kaller – så eskalerer vi til vårt tekniske team innen 2 timer.<br><br>
+                Med vennlig hilsen<br>
+                {{Ditt navn}}<br>
+                Kundeservice
+              </div>
+            </div>
+            <div class="note"><b>Tips:</b> Legg til en intern Zendesk-makro for dette svaret – tagger med «api-integrasjon» for sporbarhet i rapportene.</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="composer-wrap"><div class="composer"><div class="ph">Svar til Claude …</div><div class="row"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg><div class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div></div></div><div class="disclaimer">Claude kan gjøre feil. Kontroller viktige opplysninger.</div></div>
+    </div>
+  </div>
+</div>
+<script>
+  const metas={dag:'Tirsdag 24. juni · 08:00',zendesk:'Zendesk · siste 90 dager',dok:'Produkthåndbok_v3.2.pdf vedlagt'};
+  function switchScene(id,el){document.querySelectorAll('.recent').forEach(r=>r.classList.remove('active'));el.classList.add('active');document.querySelectorAll('.scene').forEach(s=>s.classList.remove('active'));document.getElementById('scene-'+id).classList.add('active');document.getElementById('topbar-meta').textContent=metas[id];}
+  document.getElementById('topbar-meta').textContent=metas.dok;
+</script>
+</body>
+</html>

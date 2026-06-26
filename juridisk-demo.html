@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude – Juridisk / Compliance</title>
+<style>
+  :root{--bg:#FAF9F5;--sidebar:#F2F0E9;--sidebar-border:#E6E3D9;--ink:#262624;--ink-soft:#605F5A;--ink-faint:#8C8A82;--clay:#D97757;--clay-deep:#C15F3C;--line:#E8E5DC;--user-bg:#F0EEE6;--green:#3E7C5A;--green-bg:#EDF5F0;--amber:#B85C00;--amber-bg:#FFF4E6;--blue:#2563B0;--blue-bg:#EEF4FF;--purple:#6B35C9;--purple-bg:#F3EEFF;--red:#C0392B;--red-bg:#FDEAEA;}
+  *{box-sizing:border-box;margin:0;padding:0;}html,body{height:100%;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.6;}
+  .app{display:flex;height:100vh;width:100%;overflow:hidden;}
+  .sidebar{width:268px;flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--sidebar-border);display:flex;flex-direction:column;padding:14px 12px;}
+  .brand{display:flex;align-items:center;gap:9px;padding:6px 8px 18px 8px;}.brand .wordmark{font-size:20px;font-weight:600;}
+  .newchat{display:flex;align-items:center;gap:10px;background:var(--clay);color:#fff;border:none;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:500;cursor:pointer;width:100%;margin-bottom:18px;}
+  .nav-item{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:8px;color:var(--ink-soft);font-size:14px;cursor:pointer;}.nav-item:hover{background:#EAE7DE;}
+  .sect-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);padding:18px 10px 6px 10px;}
+  .recent{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;border-radius:8px;font-size:13.5px;color:var(--ink-soft);cursor:pointer;transition:background .12s;}
+  .recent .r-icon{width:15px;height:15px;flex-shrink:0;margin-top:2px;opacity:.55;}.recent .r-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.recent .r-sub{font-size:12px;color:var(--ink-faint);margin-top:1px;}
+  .recent.active{background:#E3DFD3;color:var(--ink);}.recent.active .r-title{font-weight:600;}.recent:not(.active):hover{background:#EAE7DE;}
+  .conn-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);padding:14px 10px 8px 10px;}
+  .conn-item{display:flex;align-items:center;gap:9px;padding:6px 10px;font-size:13px;color:var(--ink-soft);}.conn-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;}.conn-name{font-weight:500;color:var(--ink);}
+  .sidebar-foot{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid var(--sidebar-border);padding-top:14px;}
+  .avatar{width:28px;height:28px;border-radius:50%;background:#4A4946;color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .acct{font-size:13px;color:var(--ink-soft);line-height:1.3;}.acct b{display:block;color:var(--ink);font-weight:600;font-size:13px;}
+  .main{flex:1;display:flex;flex-direction:column;min-width:0;}
+  .topbar{height:56px;flex-shrink:0;display:flex;align-items:center;gap:8px;padding:0 22px;border-bottom:1px solid var(--line);}
+  .model{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;padding:6px 8px;border-radius:8px;cursor:pointer;}.model svg{width:13px;height:13px;opacity:.6;}
+  .topbar .spacer{flex:1;}.topbar-meta{font-size:13px;color:var(--ink-faint);}
+  .pill{font-size:12.5px;color:var(--ink-soft);border:1px solid var(--line);border-radius:20px;padding:5px 12px;display:flex;align-items:center;gap:6px;margin-left:12px;}
+  .scene{display:none;flex:1;flex-direction:column;min-height:0;overflow:hidden;}.scene.active{display:flex;}
+  .scroll{flex:1;overflow-y:auto;}.thread{max-width:740px;margin:0 auto;padding:34px 24px 120px 24px;}
+  .turn-user{display:flex;justify-content:flex-end;margin-bottom:30px;}.bubble{background:var(--user-bg);border:1px solid var(--line);border-radius:16px;padding:15px 18px;max-width:90%;font-size:15px;}
+  .attach-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}.attach{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:13px;color:var(--ink-soft);}.attach svg{width:15px;height:15px;color:var(--clay);}
+  .turn-claude{display:flex;gap:16px;margin-bottom:32px;}.c-star{width:26px;height:26px;flex-shrink:0;margin-top:2px;}.c-body{flex:1;min-width:0;}.c-body p{margin-bottom:14px;color:var(--ink-soft);}.c-body p.lead{color:var(--ink);}
+  .tool-strip{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;}.tool-call{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-faint);border:1px solid var(--line);border-radius:8px;padding:5px 10px;background:#fff;}
+  .section-h{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);margin:20px 0 10px;display:flex;align-items:center;gap:8px;}.section-h::after{content:'';flex:1;height:1px;background:var(--line);}
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px;}.metric{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;}.metric .m-label{font-size:11.5px;color:var(--ink-faint);font-weight:500;margin-bottom:3px;}.metric .m-val{font-size:22px;font-weight:700;color:var(--ink);line-height:1.1;}.metric .m-delta{font-size:12px;margin-top:3px;}
+  .up{color:var(--green);}.down{color:var(--red);}
+  .alert{border-radius:10px;padding:12px 16px;margin-bottom:10px;display:flex;gap:11px;align-items:flex-start;}.alert svg{width:16px;height:16px;flex-shrink:0;margin-top:2px;}.alert.warn{background:var(--amber-bg);border:1px solid #FFD9A0;}.alert.warn svg{color:var(--amber);}.alert.crit{background:var(--red-bg);border:1px solid #F5C6C6;}.alert.crit svg{color:var(--red);}.alert.info{background:var(--blue-bg);border:1px solid #C3D9FF;}.alert.info svg{color:var(--blue);}.alert-title{font-weight:600;font-size:13.5px;color:var(--ink);}.alert-body{font-size:13px;color:var(--ink-soft);margin-top:2px;}
+  .data-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:18px;}.data-table th{text-align:left;padding:8px 12px;background:var(--sidebar);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);border-bottom:1px solid var(--line);}.data-table td{padding:9px 12px;border-bottom:1px solid var(--line);color:var(--ink-soft);}.data-table td:first-child{color:var(--ink);font-weight:500;}.data-table tr:last-child td{border-bottom:none;}
+  .badge{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:20px;}.badge.high{background:var(--green-bg);color:var(--green);}.badge.med{background:var(--amber-bg);color:var(--amber);}.badge.low{background:#F5F5F5;color:var(--ink-faint);}.badge.red{background:var(--red-bg);color:var(--red);}
+  .task-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);}.task-item:last-child{border-bottom:none;}.task-cb{width:16px;height:16px;border:2px solid var(--line);border-radius:4px;flex-shrink:0;margin-top:2px;}.task-text{font-size:14px;color:var(--ink);}.task-meta{font-size:12px;color:var(--ink-faint);margin-top:1px;}
+  .tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;margin-right:4px;}.tag.urgent{background:var(--amber-bg);color:var(--amber);}.tag.crit{background:var(--red-bg);color:var(--red);}.tag.today{background:var(--green-bg);color:var(--green);}
+  .insight{background:var(--blue-bg);border:1px solid #C3D9FF;border-radius:12px;padding:14px 18px;margin-bottom:14px;}.insight-title{font-size:13px;font-weight:700;color:var(--blue);margin-bottom:6px;}.insight p{font-size:13.5px;color:var(--ink-soft);margin:0;}
+  .clause-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px;}
+  .clause-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .clause-ref{font-size:12px;font-weight:700;color:var(--ink-faint);font-family:monospace;}
+  .clause-title{font-size:14px;font-weight:600;color:var(--ink);flex:1;}
+  .clause-body{font-size:13.5px;color:var(--ink-soft);line-height:1.7;}
+  .clause-rec{font-size:13px;color:var(--clay-deep);margin-top:8px;font-weight:500;}
+  .note{background:#F4F1E9;border-left:3px solid var(--clay);border-radius:0 10px 10px 0;padding:13px 16px;margin-top:16px;font-size:13.5px;color:var(--ink-soft);}.note b{color:var(--ink);}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}.chip{font-size:13px;color:var(--clay-deep);border:1px solid #F0C4B0;border-radius:20px;padding:6px 14px;cursor:pointer;background:#fff;}
+  .composer-wrap{position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 70%,rgba(250,249,245,0));padding:14px 24px 22px;}.composer{max-width:740px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 18px rgba(60,55,45,.06);padding:14px 16px 10px;}.composer .ph{color:var(--ink-faint);font-size:15px;}.composer .row{display:flex;align-items:center;margin-top:12px;gap:14px;}.ico{width:18px;height:18px;color:var(--ink-faint);}.send{margin-left:auto;width:30px;height:30px;border-radius:9px;background:var(--clay);display:flex;align-items:center;justify-content:center;}.send svg{width:15px;height:15px;color:#fff;}.disclaimer{text-align:center;font-size:11.5px;color:var(--ink-faint);margin-top:9px;}
+  .back-link{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-faint);text-decoration:none;padding:5px 10px 8px;transition:color .12s;}.back-link:hover{color:var(--clay-deep);}.back-link svg{flex-shrink:0;}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a href="index.html" class="back-link"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>Alle roller</a>
+
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24"><path fill="#D97757" d="M12 1.5l1.9 6.3 6.3-1.9-4.4 4.7 4.6 4.6-6.5-1.8L12 22.5l-1.9-6.6-6.5 1.8 4.6-4.6L3.8 6l6.3 1.9z"/></svg><span class="wordmark">Claude</span></div>
+    <button class="newchat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Ny samtale</button>
+    <div class="nav-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>Søk i samtaler</div>
+    <div class="sect-label">Juridisk / Compliance</div>
+    <div class="recent" onclick="switchScene('dag',this)">
+      <svg class="r-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      <div><div class="r-title">Dagen i dag</div><div class="r-sub">Frister · GDPR · kontraktstatus</div></div>
+    </div>
+    <div class="recent active" onclick="switchScene('kontrakt',this)">
+      <svg class="r-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4"/><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+      <div><div class="r-title">Kontraktsgjennomgang</div><div class="r-sub">Risikovurdering · klausuler</div></div>
+    </div>
+    <div class="recent" onclick="switchScene('gdpr',this)">
+      <svg class="r-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+      <div><div class="r-title">GDPR-vurdering</div><div class="r-sub">Personvernrapport · avvik</div></div>
+    </div>
+    <div class="conn-label">Tilkoblinger</div>
+    <div class="conn-item"><div class="conn-dot"></div><span class="conn-name">SharePoint (kontrakter)</span></div>
+    <div class="conn-item"><div class="conn-dot"></div><span class="conn-name">Outlook</span></div>
+    <div class="conn-item"><div class="conn-dot"></div><span class="conn-name">Datatilsynet (RSS)</span></div>
+    <div class="sidebar-foot">
+      <div class="avatar">PB</div>
+      <div class="acct"><b>Per Bakke</b>Juridisk sjef · Team-plan</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="model">Claude Sonnet 4.6<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+      <div class="spacer"></div>
+      <span class="topbar-meta" id="topbar-meta">Tirsdag 24. juni · 08:30</span>
+      <div class="pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Data deles ikke til trening</div>
+    </div>
+
+    <!-- DAG -->
+    <div class="scene" id="scene-dag">
+      <div class="scroll"><div class="thread">
+        <div class="turn-user"><div class="bubble">God morgen. Hva haster juridisk og compliance i dag?</div></div>
+        <div class="turn-claude">
+          <svg class="c-star" viewBox="0 0 24 24"><path fill="#D97757" d="M12 1.5l1.9 6.3 6.3-1.9-4.4 4.7 4.6 4.6-6.5-1.8L12 22.5l-1.9-6.6-6.5 1.8 4.6-4.6L3.8 6l6.3 1.9z"/></svg>
+          <div class="c-body">
+            <div class="tool-strip">
+              <div class="tool-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/></svg>SharePoint</div>
+              <div class="tool-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/></svg>Outlook</div>
+              <div class="tool-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/></svg>Datatilsynet</div>
+            </div>
+            <p class="lead">God morgen, Per. To frister i dag, ett potensielt GDPR-avvik og en kontraktsgjennomgang som ikke kan vente.</p>
+            <div class="alert crit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div><div class="alert-title">GDPR: Mulig avvik – kundedata eksportert til usikret system</div><div class="alert-body">IT meldte i går at 340 kunderegistre ble eksportert til en privat OneDrive av en selger (ikke godkjent behandlingsgrunnlag). Datatilsynet krever varsling innen 72 timer ved vesentlig risiko. Fristen er torsdag kl. 16:48 hvis dette regnes som avvik.</div></div>
+            </div>
+            <div class="alert warn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <div><div class="alert-title">Leverandøravtale med Vestland Tech utløper fredag</div><div class="alert-body">Avtalen om databehandling (DPA) utløper 27. juni. Ingen ny avtale er signert. Uten gyldig DPA er videre dataoverføring i strid med GDPR art. 28. Vestland Tech har ikke svart på vår e-post fra 10. juni.</div></div>
+            </div>
+            <div class="alert info">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div><div class="alert-title">Ny EU AI Act-veiledning publisert – kan påvirke produktet vårt</div><div class="alert-body">Datatilsynet publiserte i går en tolkningsveiledning for høyrisikoklassifisering under AI Act. Bør gjennomgås for å vurdere om vår AI-baserte kundescore faller inn.</div></div>
+            </div>
+            <div class="section-h">Kontraktsoversikt</div>
+            <div class="metrics">
+              <div class="metric"><div class="m-label">Utløper 30 dager</div><div class="m-val">4</div><div class="m-delta down">2 ukritiske</div></div>
+              <div class="metric"><div class="m-label">Til gjennomgang</div><div class="m-val">7</div><div class="m-delta">Prioritert</div></div>
+              <div class="metric"><div class="m-label">Aktive DPA-er</div><div class="m-val">23</div><div class="m-delta down">1 utløper fredag</div></div>
+              <div class="metric"><div class="m-label">Åpne avvik</div><div class="m-val">2</div><div class="m-delta down">1 potensielt nytt</div></div>
+            </div>
+            <div class="task-item"><div class="task-cb"></div><div><div class="task-text">Vurder om OneDrive-eksporten er meldepliktig avvik</div><div class="task-meta"><span class="tag crit">Frist torsdag 16:48</span>GDPR art. 33 · 72-timersregel</div></div></div>
+            <div class="task-item"><div class="task-cb"></div><div><div class="task-text">Ring Vestland Tech – DPA utløper fredag</div><div class="task-meta"><span class="tag urgent">Frist fredag</span>GDPR art. 28 · stopp dataoverføring uten ny avtale</div></div></div>
+            <div class="task-item"><div class="task-cb"></div><div><div class="task-text">Les AI Act-veiledning og vurder AI-score</div><div class="task-meta"><span class="tag today">Denne uka</span>Potensielt høyrisiko-klassifisering</div></div></div>
+            <div class="chips">
+              <div class="chip">Vurder meldeplikt for OneDrive-avviket</div>
+              <div class="chip">Lag ny DPA for Vestland Tech</div>
+              <div class="chip">Oppsummer AI Act-veiledningen</div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+      <div class="composer-wrap"><div class="composer"><div class="ph">Hva vil du prioritere?</div><div class="row"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg><div class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div></div></div><div class="disclaimer">Claude kan gjøre feil. Juridiske vurderinger bør bekreftes av advokat.</div></div>
+    </div>
+
+    <!-- KONTRAKT -->
+    <div class="scene active" id="scene-kontrakt">
+      <div class="scroll"><div class="thread">
+        <div class="turn-user"><div class="bubble">
+          <div class="attach-row"><div class="attach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>Leverandoravtale_Vestland_Tech_2023.pdf</div></div>
+          Gå gjennom kontrakten med Vestland Tech og identifiser klausuler vi bør endre i ny versjon. Fokus på ansvar, databehandling og oppsigelse.
+        </div></div>
+        <div class="turn-claude">
+          <svg class="c-star" viewBox="0 0 24 24"><path fill="#D97757" d="M12 1.5l1.9 6.3 6.3-1.9-4.4 4.7 4.6 4.6-6.5-1.8L12 22.5l-1.9-6.6-6.5 1.8 4.6-4.6L3.8 6l6.3 1.9z"/></svg>
+          <div class="c-body">
+            <p class="lead">Kontrakten har fire klausuler som bør endres i fornyelsen. To er kritiske sett i lys av ny GDPR-praksis.</p>
+            <div class="clause-card">
+              <div class="clause-head"><span class="clause-ref">§ 9.2</span><span class="clause-title">Ansvarstak – nåværende: 3 måneder vederlag</span><span class="badge red">Kritisk</span></div>
+              <div class="clause-body">Gjeldende ansvarstak er svært lavt (ca. 75 000 kr basert på månedsvederlag). Ved databrudd kan erstatningskrav langt overstige dette. GDPR-bøter er ikke inkludert i ansvarsfordelingen.</div>
+              <div class="clause-rec">→ Anbefal: Hev til minimum 12 måneder, legg til eksplisitt GDPR-ansvarsdeling etter art. 82.</div>
+            </div>
+            <div class="clause-card">
+              <div class="clause-head"><span class="clause-ref">§ 14.1</span><span class="clause-title">Databehandlerinstruks – statisk vedlegg</span><span class="badge red">Kritisk</span></div>
+              <div class="clause-body">Instruksen er et statisk vedlegg fra 2023 og dekker ikke ny behandlingsaktivitet (AI-scoring) som ble innført i 2024. Etter art. 28 må instruks dekke alle formål.</div>
+              <div class="clause-rec">→ Anbefal: Oppdater instruksen til å inkludere AI-scoring, og legg til bestemmelse om automatisk oppdatering ved ny behandlingsaktivitet.</div>
+            </div>
+            <div class="clause-card">
+              <div class="clause-head"><span class="clause-ref">§ 18.3</span><span class="clause-title">Oppsigelse – 6 måneders gjensidig varsel</span><span class="badge med">Medium</span></div>
+              <div class="clause-body">6 måneder er uvanlig lang varslingstid og svekker vår fleksibilitet. Markedsstandard er 3 måneder med mulighet for umiddelbar terminering ved vesentlig mislighold.</div>
+              <div class="clause-rec">→ Anbefal: Reduser til 3 måneder, og legg til termineringsrett ved sikkerhetsbrudd.</div>
+            </div>
+            <div class="clause-card">
+              <div class="clause-head"><span class="clause-ref">§ 11.4</span><span class="clause-title">Underbehandlere – kun varslingsplikt</span><span class="badge med">Medium</span></div>
+              <div class="clause-body">Nåværende avtale krever kun at Vestland Tech varsler oss om nye underbehandlere. Vi har ingen nedleggelsesrett. Dette er svakere enn GDPR art. 28 nr. 2 anbefaler.</div>
+              <div class="clause-rec">→ Anbefal: Legg til eksplisitt rett til å nedlegge veto mot nye underbehandlere innen 14 dager.</div>
+            </div>
+            <div class="note"><b>Neste steg:</b> Jeg kan lage et fullstendig endringsforslag («redline») til den eksisterende avtalen, klar for forhandling med Vestland Tech.</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="composer-wrap"><div class="composer"><div class="ph">Svar til Claude …</div><div class="row"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg><div class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div></div></div><div class="disclaimer">Claude kan gjøre feil. Juridiske vurderinger bør bekreftes av advokat.</div></div>
+    </div>
+
+    <!-- GDPR -->
+    <div class="scene" id="scene-gdpr">
+      <div class="scroll"><div class="thread">
+        <div class="turn-user"><div class="bubble">Selger Ole Petter eksporterte 340 kunderegistre til privat OneDrive i går. Hjelp meg vurdere om dette er meldepliktig avvik etter GDPR, og hva vi gjør nå.</div></div>
+        <div class="turn-claude">
+          <svg class="c-star" viewBox="0 0 24 24"><path fill="#D97757" d="M12 1.5l1.9 6.3 6.3-1.9-4.4 4.7 4.6 4.6-6.5-1.8L12 22.5l-1.9-6.6-6.5 1.8 4.6-4.6L3.8 6l6.3 1.9z"/></svg>
+          <div class="c-body">
+            <p class="lead">Dette er sannsynligvis et meldepliktig avvik. Her er vurderingen og hva dere bør gjøre de neste timene.</p>
+            <div class="alert crit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div><div class="alert-title">Vurdering: Trolig meldepliktig (GDPR art. 33)</div><div class="alert-body">Personopplysninger er tilgjengeliggjort utenfor godkjent system uten behandlingsgrunnlag (art. 6). 340 registre representerer en ikke-ubetydelig mengde. Risikoen for de registrerte vurderes som middels til høy avhengig av datainnhold (kontaktinfo, kundehistorikk, avtalebetingelser).</div></div>
+            </div>
+            <table class="data-table">
+              <thead><tr><th>Kriterium</th><th>Vurdering</th><th>Konklusjon</th></tr></thead>
+              <tbody>
+                <tr><td>Er personopplysninger involvert?</td><td>Ja – navn, e-post, kundeverdi</td><td><span class="badge red">Ja</span></td></tr>
+                <tr><td>Er konfidensialitet/integritet brutt?</td><td>Ja – uautorisert eksport</td><td><span class="badge red">Ja</span></td></tr>
+                <tr><td>Er risikoen for de registrerte lav?</td><td>Privat OneDrive – usikker lagring</td><td><span class="badge med">Ukjent</span></td></tr>
+                <tr><td>Kan vi utelukke vesentlig risiko?</td><td>Nei – ikke uten videre gransking</td><td><span class="badge red">Nei</span></td></tr>
+              </tbody>
+            </table>
+            <p class="lead" style="margin-top:4px;">Handlingsplan de neste 24 timene:</p>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+              <div style="background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 15px;font-size:14px;color:var(--ink-soft);"><b style="color:var(--ink);">1. Nå:</b> Sørg for at filene slettes fra OneDrive – be Ole Petter bekrefte sletting og ta skjermbilde/logg som dokumentasjon.</div>
+              <div style="background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 15px;font-size:14px;color:var(--ink-soft);"><b style="color:var(--ink);">2. Innen 24t:</b> Kartlegg nøyaktig hva som ble eksportert – navn, kategorier og om det inkluderer særlige kategorier (helse, økonomi).</div>
+              <div style="background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 15px;font-size:14px;color:var(--ink-soft);"><b style="color:var(--ink);">3. Innen 72t (torsdag 16:48):</b> Meld til Datatilsynet via Altinn hvis kartleggingen bekrefter vesentlig risiko. Jeg kan skrive meldingen.</div>
+            </div>
+            <div class="note"><b>Viktig:</b> Meld heller for tidlig enn for sent. Datatilsynet ser mer alvorlig på unnlatt melding enn på melding som viser seg unødvendig.</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="composer-wrap"><div class="composer"><div class="ph">Svar til Claude …</div><div class="row"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg><div class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div></div></div><div class="disclaimer">Claude kan gjøre feil. Juridiske vurderinger bør bekreftes av advokat.</div></div>
+    </div>
+  </div>
+</div>
+<script>
+  const metas={dag:'Tirsdag 24. juni · 08:30',kontrakt:'Leverandoravtale_Vestland_Tech_2023.pdf',gdpr:'GDPR art. 33 · 72-timersfristen løper'};
+  function switchScene(id,el){document.querySelectorAll('.recent').forEach(r=>r.classList.remove('active'));el.classList.add('active');document.querySelectorAll('.scene').forEach(s=>s.classList.remove('active'));document.getElementById('scene-'+id).classList.add('active');document.getElementById('topbar-meta').textContent=metas[id];}
+  document.getElementById('topbar-meta').textContent=metas.kontrakt;
+</script>
+</body>
+</html>
